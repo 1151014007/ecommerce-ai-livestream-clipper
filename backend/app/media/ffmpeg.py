@@ -16,6 +16,58 @@ from app.media.subtitles import ass, subtitles
 MAX_VIDEO = 64 * 1024**2
 
 
+async def render_cover_media(path, doc, info, output_dir, cfg, *, cancel_check=None):
+    path = Path(path).resolve()
+    output_dir = Path(output_dir)
+    if output_dir.exists():
+        raise DomainError(409, "artifact_exists", "产物目录已存在")
+    if not doc["range"]["start_ms"] <= doc["cover_ms"] < doc["range"]["end_ms"] <= info["duration_ms"]:
+        raise DomainError(422, "cover_range", "封面时间超出片段范围")
+    output_dir.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".stage-", dir=output_dir.parent) as temp:
+        stage = Path(temp)
+        encoder = Encoder(cfg, stage, cancel_check)
+        filters, width, height = crop_geometry(info, doc)
+        await encoder.run(
+            [
+                "-protocol_whitelist",
+                "file,pipe",
+                "-ss",
+                f"{doc['cover_ms'] / 1000:.3f}",
+                "-f",
+                DEMUXERS[path.suffix[1:].lower()],
+                "-i",
+                str(path),
+                "-map_metadata",
+                "-1",
+                "-vf",
+                filters,
+                "-frames:v",
+                "1",
+                "-threads",
+                "1",
+                "cover.png",
+            ]
+        )
+        await asyncio.to_thread(caption_cover, stage / "cover.png", doc.get("cover_text", ""), cfg)
+        from PIL import Image
+
+        with Image.open(stage / "cover.png") as image:
+            image.verify()
+        facts = await asyncio.to_thread(hashes, stage, ["cover.png"])
+        await encoder.check()
+        publish = stage / "published"
+        publish.mkdir()
+        os.replace(stage / "cover.png", publish / "cover.png")
+        os.rename(publish, output_dir)
+        return {
+            "files": facts,
+            "verification": "server_decoded",
+            "media": {"kind": "image", "width": width, "height": height},
+            "frame_source_ms": doc["cover_ms"],
+        }
+
+
 def crop_geometry(info, doc):
     w, h = int(info["width"]), int(info["height"])
     ratio = doc["ratio"]

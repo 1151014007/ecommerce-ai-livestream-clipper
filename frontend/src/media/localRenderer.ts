@@ -6,6 +6,17 @@ import {coverCaption} from './coverCanvas'
 import {renderReceipt} from './renderReceipt'
 import type {ClientReceipt,OutputMedia} from './renderReceipt'
 export const MAX_CLIP_BYTES=64*1024**2
+export async function renderLocalCover(binding:LocalSourceBinding|undefined,document:ClipDocument,expected:{sha256:string;size:number},signal:AbortSignal){
+  assertRenderInput(binding,expected);signal.throwIfAborted()
+  if(document.cover_ms<document.range.start_ms||document.cover_ms>=document.range.end_ms||document.cover_ms>=binding.metadata.duration_ms)throw new Error('封面时间不正确')
+  const g=geometry(binding.metadata,document)
+  const bytes=await withVideo(binding.file,signal,async(ffmpeg,path)=>{
+    if(await ffmpeg.exec(['-v','error','-ss',(document.cover_ms/1000).toFixed(3),'-i',path,'-frames:v','1','-vf',g.filter,'-threads','1','cover.png'],120000,{signal}))throw new Error('真实视频帧提取失败')
+    const value=await ffmpeg.readFile('cover.png');if(!(value instanceof Uint8Array)||value.byteLength>8*1024**2)throw new Error('封面文件超过大小限制')
+    return value
+  })
+  return coverCaption(bytes,document.cover_text,signal)
+}
 export type LocalRenderResult={files:Record<string,Uint8Array>;receipt:ClientReceipt}
 export const renderModeDescription=(mode:'exact'|'fast')=>mode==='exact'?'精确重编码，按所选边界与画面输出':'快速复制，切点受关键帧影响，可能提前或偏移'
 export function validateVideoSize(size:number){if(size<=0||size>MAX_CLIP_BYTES)throw new Error('单条成片大小不能超过 64 MiB')}

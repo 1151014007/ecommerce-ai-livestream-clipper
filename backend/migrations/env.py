@@ -19,7 +19,10 @@ def migrate(connection):
 
 
 async def online():
-    engine = create_async_engine(get_settings().database_url, poolclass=NullPool, hide_parameters=True)
+    # A user named clipper otherwise gets clipper as its implicit default schema.
+    # Reflection treats that schema as None, which would hide existing tables.
+    engine = create_async_engine(get_settings().database_url, poolclass=NullPool, hide_parameters=True,
+                                 connect_args={'server_settings': {'search_path': 'public'}})
     async with engine.begin() as conn:
         await conn.execute(CreateSchema('clipper', if_not_exists=True))
         await conn.run_sync(migrate)

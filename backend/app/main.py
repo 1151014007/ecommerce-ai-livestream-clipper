@@ -9,6 +9,7 @@ from app.contracts import DomainError
 from app.core.config import get_settings
 from app.core.db import Database
 from app.features.identity.router import router as identity_router
+from app.features.sources.router import router as sources_router
 
 
 def create_app(cfg=None, db=None):
@@ -57,6 +58,7 @@ def create_app(cfg=None, db=None):
         return JSONResponse({'status': 'ready' if ok else 'unavailable'}, status_code=200 if ok else 503)
 
     app.include_router(identity_router)
+    app.include_router(sources_router)
     return app
 
 

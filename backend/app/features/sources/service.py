@@ -5,7 +5,7 @@ import math
 import os
 from uuid import UUID, uuid4
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 
 from app.contracts import Actor, DomainError
 from app.features.sources.models import Source, SourceFile, SourceRevision, Upload, UploadPart
@@ -47,6 +47,13 @@ class SourceService:
                 raise DomainError(409, "rights_changed", "使用权资料已变更，请刷新后重试")
             source.rights = body.rights.model_dump()
             source.rights_version += 1
+            from app.features.clips.models import Clip
+
+            await session.execute(
+                update(Clip)
+                .where(Clip.source_id == source.id, Clip.owner_id == actor.user_id)
+                .values(approved_revision_id=None)
+            )
             return public_source(source)
 
     async def owned(self, session, actor: Actor, source_id: UUID, lock=False):

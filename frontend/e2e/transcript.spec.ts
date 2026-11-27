@@ -54,7 +54,7 @@ test('real transcript search, exact seek, immutable correction and explicit prod
   await expect(page.getByLabel('画面比例')).toHaveValue('9:16')
   await page.getByRole('button',{name:'关闭切片编辑'}).click()
   await page.screenshot({path:resolve('../.local/e2e/transcript-workspace.png')})
-  await page.reload();await page.getByRole('button',{name:new RegExp(name)}).click()
+  await page.reload();await expect(page).toHaveURL(new RegExp('/lives/'+source.id))
   await expect(page.getByText('v2 · 12 句')).toBeVisible()
   await expect(page.getByText('重新选择原视频',{exact:true})).toBeVisible()
 })

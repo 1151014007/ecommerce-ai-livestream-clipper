@@ -35,3 +35,14 @@ it('ignores a delayed old search after the operator clears it',async()=>{
   await new Promise(resolve=>setTimeout(resolve,0))
   expect(screen.getByRole('button',{name:'定位台词 第一句相机'})).toBeTruthy()
 })
+it('does not offer rows from a different query while the next search is pending',async()=>{
+  let count=0
+  vi.spyOn(http,'api').mockImplementation(async()=>{if(count++===0)return {items:[doc.segments[1]]} as never;return await new Promise(()=>{}) as never})
+  render(<TranscriptPanel sourceId="source-1" document={doc} activeMs={0} selectedIds={[]} onSelection={()=>{}} onSeek={()=>{}} onSaved={()=>{}}/>)
+  fireEvent.change(screen.getByLabelText('搜索台词'),{target:{value:'包装'}})
+  await waitFor(()=>expect(screen.queryByRole('button',{name:'定位台词 第一句相机'})).toBeNull())
+  await waitFor(()=>expect(http.api).toHaveBeenCalled())
+  fireEvent.change(screen.getByLabelText('搜索台词'),{target:{value:'相机'}})
+  expect(screen.queryByRole('button',{name:'定位台词 第二句包装'})).toBeNull()
+  expect(screen.getByText('正在搜索台词…')).toBeTruthy()
+})

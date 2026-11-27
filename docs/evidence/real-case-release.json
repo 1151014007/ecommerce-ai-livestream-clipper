@@ -1,0 +1,30 @@
+{
+  "source_sha256": "9b01629d7400d3c9083cffe0b4d0b658fd8033f46f4fa6e44692d629c8c5de5f",
+  "source_duration_ms": 75000,
+  "clips": [
+    {
+      "title": "SJ4000 · 包装细节",
+      "range_ms": [
+        19160,
+        25000
+      ],
+      "ratio": "3:4"
+    },
+    {
+      "title": "SJ4000 · 拆封与机身",
+      "range_ms": [
+        38750,
+        53500
+      ],
+      "ratio": "9:16"
+    }
+  ],
+  "selection": "existing saved transcript, operator-reviewed ranges; no new automatic candidate claim",
+  "paid_case_requests_total": 3,
+  "new_model_calls": 0,
+  "package_sha256": "169b1c4df377f024e10303e6abc46d4c6367d1757b962e492822421342ceac30",
+  "package_bytes": 2192856,
+  "independent_hash_and_decode": "passed",
+  "source_license": "CC BY 3.0",
+  "native_captions": "saved provider timings; no human word-level gold standard"
+}

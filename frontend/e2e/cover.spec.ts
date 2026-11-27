@@ -27,7 +27,7 @@ test('real-frame cover previews work locally and on server; edits invalidate old
   await expect(image).toBeVisible({timeout:60000});await expect.poll(()=>image.evaluate((e:HTMLImageElement)=>e.naturalWidth)).toBeGreaterThan(0)
   await page.getByLabel('封面取帧时间（秒）').fill('23');await page.getByLabel('封面文字',{exact:true}).fill('SJ4000 包装细节')
   await expect(image).toBeHidden();await page.getByRole('button',{name:'保存新版本'}).click();await expect(page.getByText('切片编辑 · v2')).toBeVisible()
-  await page.reload();await page.getByRole('button',{name:new RegExp(name)}).click();await page.getByRole('button',{name:/This is the box.*v2/}).click()
+  await page.reload();await expect(page.getByRole('dialog',{name:'编辑切片'})).toBeVisible();await expect(page.getByText('切片编辑 · v2')).toBeVisible()
   await page.getByRole('button',{name:'预览真实帧封面'}).click()
   await expect(image).toBeVisible({timeout:60000});await expect.poll(()=>image.evaluate((e:HTMLImageElement)=>e.naturalWidth)).toBeGreaterThan(0)
   const jobs=(await (await page.request.get(`/api/v1/jobs?source_id=${source.id}`)).json()).items

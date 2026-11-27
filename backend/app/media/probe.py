@@ -18,6 +18,58 @@ DEMUXERS = {
 }
 
 
+async def bounded_output(process, *, max_bytes, timeout, prefix):
+    async def collect():
+        chunks = []
+        size = 0
+        while data := await process.stdout.read(min(65536, max_bytes + 1 - size)):
+            size += len(data)
+            if size > max_bytes:
+                raise DomainError(422, prefix + "_output_too_large", "媒体信息超过读取上限")
+            chunks.append(data)
+        await process.wait()
+        return b"".join(chunks)
+
+    try:
+        return await asyncio.wait_for(collect(), timeout)
+    except BaseException as error:
+
+        async def stop():
+            if process.returncode is None:
+                try:
+                    process.kill()
+                except ProcessLookupError:
+                    pass
+            # Drain without retaining bytes: wait alone can deadlock a full pipe.
+            while await process.stdout.read(65536):
+                pass
+            await process.wait()
+
+        await asyncio.shield(stop())
+        if isinstance(error, TimeoutError):
+            raise DomainError(422, prefix + "_timeout", "媒体校验超时") from None
+        raise
+
+
+def track_duration(format_info, streams):
+    tracks = [
+        s
+        for s in streams
+        if s.get("codec_type") in {"video", "audio"} and not s.get("disposition", {}).get("attached_pic")
+    ]
+    try:
+        spans = [(float(s["start_time"]), float(s["duration"])) for s in tracks]
+        if spans and all(
+            math.isfinite(start) and math.isfinite(duration) and duration > 0 for start, duration in spans
+        ):
+            return max(start + duration for start, duration in spans) - min(
+                start for start, _ in spans
+            ), "track_span"
+    except (ValueError, TypeError, KeyError):
+        pass
+    return float(format_info["duration"]), "format_fallback"
+
+
 async def probe(path: Path, cfg, *, extension: str | None = None, audio_only=False):
     demuxer = DEMUXERS.get(extension or path.suffix[1:].lower())
     if not demuxer:
@@ -39,20 +91,19 @@ async def probe(path: Path, cfg, *, extension: str | None = None, audio_only=Fal
     process = await asyncio.create_subprocess_exec(
         *args, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL
     )
-    try:
-        stdout, _ = await asyncio.wait_for(process.communicate(), timeout=30)
-    except (TimeoutError, asyncio.CancelledError):
-        process.kill()
-        await process.wait()
-        raise DomainError(422, "probe_timeout", "媒体校验超时") from None
+    stdout = await bounded_output(process, max_bytes=2 * 1024**2, timeout=30, prefix="probe")
     try:
         if process.returncode:
             raise ValueError()
         result = json.loads(stdout)
-        duration = float(result["format"]["duration"])
+        if not isinstance(result, dict) or not isinstance(result.get("streams"), list):
+            raise ValueError()
+        streams = result["streams"]
+        if len(streams) > 256 or any(not isinstance(s, dict) for s in streams):
+            raise ValueError()
+        duration, basis = track_duration(result["format"], streams)
         if not math.isfinite(duration) or duration <= 0:
             raise ValueError()
-        streams = result.get("streams", [])
         videos = [
             s
             for s in streams
@@ -65,6 +116,7 @@ async def probe(path: Path, cfg, *, extension: str | None = None, audio_only=Fal
         a = audios[0] if audios else {}
         return {
             "duration_ms": round(duration * 1000),
+            "duration_basis": basis,
             "width": v.get("width"),
             "height": v.get("height"),
             "video_codec": v.get("codec_name"),
@@ -79,7 +131,7 @@ async def probe(path: Path, cfg, *, extension: str | None = None, audio_only=Fal
                 and demuxer == "mov"
             ),
         }
-    except (ValueError, KeyError, TypeError):
+    except (ValueError, KeyError, TypeError, AttributeError, RecursionError):
         raise DomainError(422, "invalid_media", "文件损坏，或实际媒体类型与扩展名不符") from None
 
 
@@ -108,12 +160,7 @@ async def decode_audio_duration(path, cfg, extension):
         stdout=asyncio.subprocess.PIPE,
         stderr=asyncio.subprocess.DEVNULL,
     )
-    try:
-        stdout, _ = await asyncio.wait_for(process.communicate(), 30)
-    except (TimeoutError, asyncio.CancelledError):
-        process.kill()
-        await process.wait()
-        raise DomainError(422, "audio_decode_timeout", "音频解码校验超时") from None
+    stdout = await bounded_output(process, max_bytes=256 * 1024, timeout=30, prefix="audio_decode")
     times = [
         int(line.split("=", 1)[1])
         for line in stdout.decode().splitlines()

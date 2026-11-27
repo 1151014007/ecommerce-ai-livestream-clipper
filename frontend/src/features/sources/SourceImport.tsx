@@ -48,8 +48,8 @@ export default function SourceImport({onImported,onClose}:{onImported:(s:Source)
           <input aria-label="原视频" type="file" accept=".mp4,.mov,.mkv,.webm" disabled={busy} required={!file}
             onClick={e=>{if(mode==='local'&&supportsFileHandle()){e.preventDefault();pickLocalFile().then(picked=>{setFile(picked.file);handle.current=picked.handle;pending.current=null;binding.current=null}).catch(err=>{if(err.name!=='AbortError')setError('无法读取文件位置，请重新选择')})}}}
             onChange={e=>{setFile(e.target.files?.[0]||null);handle.current=undefined;pending.current=null;binding.current=null}}/></label>
-        <label className="check-label"><input type="checkbox" checked={rights} disabled={busy} onChange={e=>setRights(e.target.checked)}/>我拥有此录像，或已取得使用授权</label>
-        <p className="field-note">{mode==='local'?'在本机提取音频块，只上传音频。刷新后可重新选择原文件继续。':'原视频保存在你的私有工作区，支持分块续传。'}不会自动调用云模型。</p>
+        <label className="check-label"><input type="checkbox" checked={rights} disabled={busy} onChange={e=>setRights(e.target.checked)}/>这是我自行拍摄且拥有使用权的录像</label>
+        <p className="field-note">{mode==='local'?'在本机提取音频块，只上传音频。刷新后可重新选择原文件继续。':'原视频保存在你的私有工作区，支持分块续传。'}授权转载资料可在审核阶段补齐作者与许可。不会自动调用云模型。</p>
         {error&&<p className="error-message" role="alert">{error}</p>}
         <div className="modal-actions"><span role="status">{status}</span>{busy?<button type="button" className="button" onClick={()=>controller.current?.abort()}>暂停处理</button>:<button type="button" className="button" onClick={onClose}>取消</button>}<button className="button primary" disabled={!file||!name.trim()||busy}>{mode==='local'?'连接并准备音频':'上传并创建'}</button></div>
       </form>

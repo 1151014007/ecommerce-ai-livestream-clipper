@@ -15,7 +15,7 @@ export default function ExportReview({clip,dirty,onChanged}:{clip:Clip;dirty:boo
   const [bundle,setBundle]=useState<{id:string;sha256:string;size_bytes:number;state:string}|null>(null)
   const controller=useRef<AbortController|null>(null)
   function reload(){setRefresh(n=>n+1)}
-  useEffect(()=>{controller.current?.abort();const c=new AbortController();controller.current=c;setBusy(false)
+  useEffect(()=>{controller.current?.abort();const c=new AbortController();controller.current=c;setBusy(true)
     Promise.allSettled([api<Inspection>('/clips/'+clip.id+'/export-review',{signal:c.signal}),api<{items:Receipt[]}>('/clips/'+clip.id+'/local-receipts',{signal:c.signal}),api<{items:Approval[]}>('/approvals?source_id='+clip.document.source_id,{signal:c.signal})]).then(values=>{
       if(c.signal.aborted)return
       const [inspection,reports,confirmed]=values
@@ -25,6 +25,7 @@ export default function ExportReview({clip,dirty,onChanged}:{clip:Clip;dirty:boo
         const seen=new Set<string>(),items=confirmed.value.items.filter(a=>{if(!a.current||seen.has(a.clip_id))return false;seen.add(a.clip_id);return true})
         setApprovals(items);setSelected(old=>old.filter(id=>items.some(a=>a.id===id)))
       }
+      setBusy(false)
     });return()=>{c.abort();controller.current?.abort()}
   },[clip.id,clip.revision_id,clip.active_render_id,refresh])
   useEffect(()=>{setContent(false);setRights(false);setClientSource(false);setApproximate(false);setBundle(null)},[dirty])

@@ -4,6 +4,22 @@ import * as http from '../../lib/http'
 import ExportReview from './ExportReview'
 import * as computing from '../../lib/computeJob'
 afterEach(()=>{cleanup();vi.restoreAllMocks()})
+it('freezes review controls while a replacement summary is loading',async()=>{
+  const clip={id:'c',revision_id:'r',number:1,active_render_id:'a',document:{source_id:'s',title:'商品实拍'}} as Parameters<typeof ExportReview>[0]['clip']
+  const inspection={clip,source:{id:'s',rights:{status:'self_owned'}},artifact:{id:'a',media:{width:320,height:180,duration_ms:1000}},blocking:[],review_digest:'b'.repeat(64)}
+  let count=0,release!:(value:unknown)=>void
+  vi.spyOn(http,'api').mockImplementation(async path=>{
+    if(!path.endsWith('/export-review'))return {items:[]} as never
+    if(count++===0)return inspection as never
+    return await new Promise<unknown>(resolve=>{release=resolve}) as never
+  })
+  render(<ExportReview clip={clip} dirty={false} onChanged={()=>{}}/>)
+  await screen.findByText('服务器已解码核验')
+  fireEvent.click(screen.getByRole('button',{name:'刷新审核信息'}))
+  await waitFor(()=>expect(release).toBeTruthy())
+  expect((screen.getByLabelText('我已核对录像使用权及来源信息') as HTMLInputElement).disabled).toBe(true)
+  release(inspection)
+})
 it('binds explicit content and rights confirmation to the exact review digest and artifact',async()=>{
   const clip={id:'c',revision_id:'r',number:1,active_render_id:'a',document:{source_id:'s',title:'商品实拍'}}
   const inspection={clip,source:{id:'s',rights_version:0,rights:{status:'self_owned'}},artifact:{id:'a',verification:'server_decoded',media:{width:320,height:180,duration_ms:1000},files:{'video.mp4':{sha256:'c'.repeat(64),size_bytes:2000}}},blocking:[],review_digest:'b'.repeat(64)}

@@ -12,7 +12,7 @@ from tests.media_helpers import video
 from tests.test_transcript_timeline import ready
 
 
-async def package_fixture(client, db, cfg, user, tmp_path):
+async def package_fixture(client, db, cfg, user, tmp_path, with_product=False):
     from app.jobs.load import load_handlers
 
     source, _, _, _ = await upload(client, cfg, tmp_path)
@@ -21,6 +21,32 @@ async def package_fixture(client, db, cfg, user, tmp_path):
     worker = Worker(jobs, load_handlers(db, cfg))
     clips = []
     approvals = []
+    transcript = product = None
+    if with_product:
+        transcript = (
+            await client.put(
+                f"/api/v1/sources/{source['id']}/transcript",
+                json={
+                    "expected_revision_id": None,
+                    "segments": [
+                        {"id": "one", "start_ms": 0, "end_ms": 900, "text": "商品包装"},
+                        {"id": "two", "start_ms": 1000, "end_ms": 1900, "text": "商品机身"},
+                    ],
+                },
+            )
+        ).json()
+        product = (
+            await client.post(
+                f"/api/v1/sources/{source['id']}/products",
+                json={
+                    "sku": "CAMERA-001",
+                    "name": "运动相机",
+                    "confirmed": True,
+                    "segment_ids": ["one", "two"],
+                    "expected_transcript_revision_id": transcript["id"],
+                },
+            )
+        ).json()
     for index in range(2):
         doc = {
             "source_id": source["id"],
@@ -31,6 +57,12 @@ async def package_fixture(client, db, cfg, user, tmp_path):
             "cues": [],
             "burn_subtitles": False,
         }
+        if with_product:
+            doc.update(
+                transcript_revision_id=transcript["id"],
+                product_id=product["id"],
+                segment_ids=[["one", "two"][index]],
+            )
         created = await client.post(f"/api/v1/sources/{source['id']}/clips", json={"document": doc})
         assert created.status_code == 200, created.text
         clip = created.json()

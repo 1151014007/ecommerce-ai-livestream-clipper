@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy import select, update
 from app.contracts import DomainError
 from app.features.sources.service import SourceService
 from app.features.products.models import Product
@@ -80,4 +80,19 @@ class ProductService(SourceService):
             row.confirmed, row.archived, row.segment_ids = body.confirmed, body.archived, body.segment_ids
             row.transcript_revision_id = head.revision_id if head and body.segment_ids else None
             await session.flush()
+            if product_id:
+                from app.features.clips.models import Clip, ClipRevision
+
+                affected = select(ClipRevision.id).where(
+                    ClipRevision.document["product_id"].astext == str(row.id)
+                )
+                await session.execute(
+                    update(Clip)
+                    .where(
+                        Clip.source_id == source_id,
+                        Clip.owner_id == actor.user_id,
+                        Clip.revision_id.in_(affected),
+                    )
+                    .values(approved_revision_id=None)
+                )
             return public_product(row)

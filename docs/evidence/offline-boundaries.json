@@ -1,0 +1,17 @@
+{
+  "synthetic_video_duration_ms": 120000,
+  "video_dimensions": [
+    320,
+    180
+  ],
+  "streamed_test_bytes": 67108864,
+  "maximum_read_bytes": 1048576,
+  "python_traced_read_peak_bytes": 2106274,
+  "transcript_segments": 10000,
+  "synthetic_timeline_ms": 21600000,
+  "offline_batches": 114,
+  "max_prompt_characters": 11989,
+  "elapsed_seconds": 1.3,
+  "new_model_calls": 0,
+  "limitations": "6小时仅验证时间轴元数据、1万句与有界提示词分批；64MiB读取和120秒合成短媒体是离线边界检查。未执行8GiB原片、6小时全片解码/云转写或进程总峰值基准。"
+}

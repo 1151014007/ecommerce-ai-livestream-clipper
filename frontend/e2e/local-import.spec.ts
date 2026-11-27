@@ -28,7 +28,7 @@ test('real local video imports as decoded audio chunks and remains playable afte
   await page.locator('video').evaluate(async(video:HTMLVideoElement)=>{video.muted=true;await video.play()})
   await expect.poll(()=>page.locator('video').evaluate((video:HTMLVideoElement)=>video.currentTime)).toBeGreaterThan(.5)
   await page.reload()
-  await page.getByRole('button',{name:new RegExp(name)}).click()
+  await expect(page).toHaveURL(new RegExp('/lives/'+source.id))
   await expect(page.getByText('重新选择原视频',{exact:true})).toBeVisible()
   await page.getByLabel('重新选择原视频文件').setInputFiles(video)
   await expect(page.locator('video')).toBeVisible({timeout:90000})

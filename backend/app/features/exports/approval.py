@@ -257,7 +257,13 @@ class ApprovalService(SourceService):
             rev = await session.get(ClipRevision, clip.revision_id)
             source = await self.owned(session, actor, clip.source_id)
             artifact = (
-                await session.get(RenderArtifact, clip.active_render_id) if clip.active_render_id else None
+                await session.scalar(
+                    select(RenderArtifact).where(
+                        RenderArtifact.id == clip.active_render_id, RenderArtifact.owner_id == actor.user_id
+                    )
+                )
+                if clip.active_render_id
+                else None
             )
             blocked = []
             summary_digest = None

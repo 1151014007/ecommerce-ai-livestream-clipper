@@ -6,6 +6,7 @@ from app.features.clips.models import Clip, ClipRevision, ClipOutput
 from app.features.clips.schemas import ClipDocument
 from app.features.products.models import Product
 from app.features.sources.service import SourceService
+from app.features.sources.models import SourceRevision
 from app.features.transcripts.service import TranscriptService
 from app.jobs.service import digest
 
@@ -124,6 +125,24 @@ class ClipService(SourceService):
     async def save(self, actor, source_id, doc, clip_id=None, expected_revision_id=None):
         async with self.db.session() as session:
             source = await self.owned(session, actor, source_id, lock=True)
+            if not source.revision_id and source.mode == "local":
+                manifest = {
+                    "source_sha256": source.sha256,
+                    "duration_ms": source.duration_ms,
+                    "verification": "client_reported",
+                    "origin": "manual_clip",
+                }
+                source.revision += 1
+                media_revision = SourceRevision(
+                    owner_id=actor.user_id,
+                    source_id=source.id,
+                    number=source.revision,
+                    manifest=manifest,
+                    input_hash=digest(manifest),
+                )
+                session.add(media_revision)
+                await session.flush()
+                source.revision_id = media_revision.id
             if clip_id:
                 row = await self.owned_clip(session, actor, clip_id, lock=True)
                 if row.source_id != source.id or row.revision_id != expected_revision_id:

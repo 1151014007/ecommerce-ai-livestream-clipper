@@ -42,9 +42,10 @@ async def plan(body: PackageRequest, request: Request, actor: Owner):
 
 @router.get("/exports")
 async def listing(
-    request: Request, actor: Owner, offset: int = Query(0, ge=0), limit: int = Query(50, ge=1, le=100)
+    request: Request, actor: Owner, offset: int = Query(0, ge=0), limit: int = Query(50, ge=1, le=100),
+    q: str = Query("", max_length=100),
 ):
-    return await exports(request).list(actor, offset, limit)
+    return await exports(request).list(actor, offset, limit, q)
 
 
 @router.get("/exports/{export_id}")

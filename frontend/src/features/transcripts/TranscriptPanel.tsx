@@ -11,7 +11,7 @@ export default function TranscriptPanel({sourceId,document,activeMs,selectedIds,
   const container=useRef<HTMLDivElement>(null)
   useEffect(()=>{const controller=new AbortController();setPage(0)
     if(!q.trim()||!document){setMatches(null);return()=>controller.abort()}
-    const timer=setTimeout(()=>api<{items:Segment[]}>(`/sources/${sourceId}/transcript/search?q=${encodeURIComponent(q.trim())}`,{signal:controller.signal}).then(r=>{setMatches(r.items);setError('')}).catch(e=>{if(!controller.signal.aborted)setError(e.message)}),180)
+    const timer=setTimeout(()=>api<{items:Segment[]}>(`/sources/${sourceId}/transcript/search?q=${encodeURIComponent(q.trim())}`,{signal:controller.signal}).then(r=>{if(!controller.signal.aborted){setMatches(r.items);setError('')}}).catch(e=>{if(!controller.signal.aborted)setError(e.message)}),180)
     return()=>{clearTimeout(timer);controller.abort()}
   },[q,sourceId,document?.id])
   const rows=useMemo(()=>matches??document?.segments??[],[matches,document])

@@ -10,7 +10,7 @@ export default function ServerPreview({sourceId,seekRequest,onTime}:{sourceId:st
   useEffect(()=>{const c=new AbortController();control.current?.abort();control.current=c;play.current=!!seekRequest?.play
     const target=seekRequest?.ms||0;setBusy(false)
     if(artifact&&artifact.document.range.start_ms<=target&&target<artifact.document.range.end_ms){seek(artifact);return()=>c.abort()}
-    setArtifact(null);setNote('');api<Artifact>(`/sources/${sourceId}/preview?start_ms=${target}`,{signal:c.signal}).then(value=>{pending.current=target-value.document.range.start_ms;setArtifact(value)}).catch(e=>{if(!c.signal.aborted&&!(e instanceof ApiError&&e.status===404))setError(e.message)})
+    setArtifact(null);setNote('');api<Artifact>(`/sources/${sourceId}/preview?start_ms=${target}`,{signal:c.signal}).then(value=>{if(!c.signal.aborted){pending.current=target-value.document.range.start_ms;setArtifact(value)}}).catch(e=>{if(!c.signal.aborted&&!(e instanceof ApiError&&e.status===404))setError(e.message)})
     return()=>c.abort()
   },[sourceId,seekRequest?.serial])
   async function prepare(){control.current?.abort();const c=new AbortController();control.current=c;setBusy(true);setError('')

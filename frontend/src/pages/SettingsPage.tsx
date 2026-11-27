@@ -1,0 +1,9 @@
+import {useEffect,useState} from 'react'
+import {Cpu,Settings2,ShieldCheck} from 'lucide-react'
+import {api} from '../lib/http'
+import {ListState} from '../components/ListTools'
+type Settings={cloud_enabled:boolean;cloud_bulk_enabled:boolean;text_model:string;asr_model:string;daily_reserved_limit:string}
+export default function SettingsPage(){const [data,setData]=useState<Settings|null>(null),[error,setError]=useState(''),[refresh,setRefresh]=useState(0)
+  useEffect(()=>{const c=new AbortController();api<Settings>('/settings',{signal:c.signal}).then(r=>{if(!c.signal.aborted){setData(r);setError('')}}).catch(e=>{if(!c.signal.aborted)setError(e.message)});return()=>c.abort()},[refresh])
+  return <section className="workspace-page"><header className="location-bar"><Settings2 size={16}/><span>设置</span></header><div className="page-title"><span className="eyebrow">工作区偏好</span><h1>设置</h1><p>查看当前处理能力与调用状态。</p></div>{!data||error?<ListState loading={!error} error={error} empty="" onRetry={()=>setRefresh(n=>n+1)}/>:<div className="settings-content"><section><h2><Cpu size={17}/>处理与模型</h2><dl><div><dt>云模型调用</dt><dd>{data.cloud_enabled?'已启用，执行前单独确认':'云模型调用已关闭'}</dd></div><div><dt>批量云调用</dt><dd>{data.cloud_bulk_enabled?'已启用':'未启用'}</dd></div><div><dt>台词与文案</dt><dd>{data.text_model}</dd></div><div><dt>语音转写</dt><dd>{data.asr_model}</dd></div><div><dt>每日内部预留上限</dt><dd>{data.daily_reserved_limit}</dd></div></dl><p>额度用于内部控制，供应商实际扣费以其控制台为准。模型连接由部署配置管理，页面不会返回密钥。</p></section><section><h2><ShieldCheck size={17}/>文件与交付</h2><dl><div><dt>原片保存</dt><dd>本机优先，可选上传私有原片</dd></div><div><dt>单段成片</dt><dd>最长60秒 · 最高720p · H.264 / AAC</dd></div><div><dt>内容包</dt><dd>每批10段 · ZIP最多250 MiB</dd></div><div><dt>素材中心</dt><dd>接收接口尚未配置</dd></div></dl><p>本机文件刷新后可能需要重新选择。服务器核验成片与原片来源核验分别记录。</p></section></div>}</section>
+}

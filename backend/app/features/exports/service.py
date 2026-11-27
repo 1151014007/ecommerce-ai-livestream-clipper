@@ -5,7 +5,7 @@ import json
 import os
 from uuid import UUID, uuid4
 from zipfile import ZipFile, ZIP_STORED
-from sqlalchemy import func, select
+from sqlalchemy import String, cast, func, select
 from app.contracts import Actor, DomainError
 from app.features.clips.service import view as clip_view
 from app.features.exports.approval import ApprovalService
@@ -48,9 +48,11 @@ class ExportService(SourceService):
         async with self.db.session() as session:
             return view(await self.owned_export(session, actor, export_id))
 
-    async def list(self, actor, offset=0, limit=50):
+    async def list(self, actor, offset=0, limit=50, q=""):
         async with self.db.session() as session:
             cond = Export.owner_id == actor.user_id
+            if q:
+                cond = cond & cast(Export.manifest["completed"], String).icontains(q, autoescape=True)
             total = await session.scalar(select(func.count()).select_from(Export).where(cond))
             rows = await session.scalars(
                 select(Export).where(cond).order_by(Export.created_at.desc()).offset(offset).limit(limit)

@@ -81,6 +81,10 @@ async def test_actual_two_clip_package_hashes_video_decode_idempotency_and_disab
     response = await authorized.get(f"/api/v1/exports/{export['id']}/file")
     assert response.status_code == 200
     assert hashlib.sha256(response.content).hexdigest() == export["sha256"]
+    listed = (await authorized.get("/api/v1/exports?q=not-a-package-title&limit=20")).json()
+    assert listed["items"] == [] and listed["total"] == 0
+    listed = (await authorized.get("/api/v1/exports?q=商品实拍&limit=20")).json()
+    assert listed["total"] == 1
     with ZipFile(BytesIO(response.content)) as archive:
         manifest = json.loads(archive.read("manifest.json"))
         assert manifest["schema"] == "live-clip-package/v1" and len(manifest["completed"]) == 2

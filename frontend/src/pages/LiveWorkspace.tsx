@@ -1,4 +1,4 @@
-import { useCallback,useEffect,useState } from 'react'
+import { useCallback,useEffect,useRef,useState } from 'react'
 import { FileAudio,LoaderCircle,ScanText,X } from 'lucide-react'
 import { api,ApiError,post } from '../lib/http'
 import { subscribeJob } from '../lib/jobEvents'
@@ -14,11 +14,13 @@ import {useClipWorkspace} from '../features/clips/useClipWorkspace'
 
 type Quote={id:string;requests:number;reserved_credits:string;expires_at:string;command:{kind:string}}
 const terminal=new Set(['succeeded','failed','cancelled','partial_failed','needs_check','needs_local_file'])
-export default function LiveWorkspace({source,onSourceChanged}:{source:Source;onSourceChanged:(s:Source)=>void}){
+function restored(id:string){try{return JSON.parse(sessionStorage.getItem('workspace:'+id)||'null') as {revision:string;ids:string[];ms:number}|null}catch{return null}}
+export default function LiveWorkspace({source,onSourceChanged,clipId,onClipChange}:{source:Source;onSourceChanged:(s:Source)=>void;clipId?:string;onClipChange?:(id?:string)=>void}){
+  const remembered=useRef(restored(source.id))
   const [doc,setDoc]=useState<Transcript|null>(null),[products,setProducts]=useState<Product[]>([]),[run,setRun]=useState<AnalysisRun|null>(null),[proposals,setProposals]=useState<Proposal[]>([])
-  const [loading,setLoading]=useState(true),[error,setError]=useState(''),[refresh,setRefresh]=useState(0),[activeMs,setActiveMs]=useState(0),[selection,setSelection]=useState<string[]>([]),[focusId,setFocusId]=useState<string>()
+  const [loading,setLoading]=useState(true),[error,setError]=useState(''),[refresh,setRefresh]=useState(0),[activeMs,setActiveMs]=useState(0),[selection,setSelection]=useState<string[]>(()=>remembered.current?.ids||[]),[focusId,setFocusId]=useState<string>()
   const [seek,setSeek]=useState<{ms:number;serial:number;play?:boolean}>(),[quote,setQuote]=useState<Quote|null>(null),[working,setWorking]=useState(false),[confirmError,setConfirmError]=useState(''),[jobs,setJobs]=useState<Job[]>([])
-  const clips=useClipWorkspace(source,doc,selection,(ms,play)=>setSeek(old=>({ms,serial:(old?.serial||0)+1,play})))
+  const clips=useClipWorkspace(source,doc,selection,(ms,play)=>setSeek(old=>({ms,serial:(old?.serial||0)+1,play})),clipId,onClipChange)
   const reload=useCallback(()=>setRefresh(n=>n+1),[])
   useEffect(()=>{const controller=new AbortController();let live=true;const stops:(()=>void)[]=[]
     setLoading(true)
@@ -55,7 +57,8 @@ export default function LiveWorkspace({source,onSourceChanged}:{source:Source;on
     })
     return()=>{live=false;controller.abort();stops.forEach(stop=>stop())}
   },[source.id,refresh,reload])
-  useEffect(()=>setSelection([]),[doc?.id])
+  useEffect(()=>{if(!doc)return;if(remembered.current?.revision!==doc.id)setSelection([]);else setSelection(ids=>ids.filter(id=>doc.segments.some(s=>s.id===id)));remembered.current={revision:doc.id,ids:[],ms:0}},[doc?.id])
+  useEffect(()=>{if(doc)try{sessionStorage.setItem('workspace:'+source.id,JSON.stringify({revision:doc.id,ids:selection,ms:activeMs}))}catch{}},[source.id,doc?.id,selection,activeMs])
   function locate(ms:number,ids?:string[]){setSeek(old=>({ms,serial:(old?.serial||0)+1}));if(ids?.length){setFocusId(ids[0]);setSelection(ids)}}
   async function preview(kind:'transcribe'|'analyze'){
     setWorking(true);setError('');setConfirmError('')

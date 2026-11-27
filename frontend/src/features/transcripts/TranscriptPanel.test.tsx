@@ -24,3 +24,14 @@ it('renders a real empty state instead of sample transcript text',()=>{
   expect(screen.getByText('还没有转写')).toBeTruthy()
   expect(screen.queryByText('第一句相机')).toBeNull()
 })
+it('ignores a delayed old search after the operator clears it',async()=>{
+  let release!:(value:unknown)=>void
+  vi.spyOn(http,'api').mockImplementation(()=>new Promise(resolve=>{release=resolve}) as never)
+  render(<TranscriptPanel sourceId="source-1" document={doc} activeMs={0} selectedIds={[]} onSelection={()=>{}} onSeek={()=>{}} onSaved={()=>{}}/>)
+  fireEvent.change(screen.getByLabelText('搜索台词'),{target:{value:'包装'}})
+  await waitFor(()=>expect(release).toBeTruthy())
+  fireEvent.change(screen.getByLabelText('搜索台词'),{target:{value:''}})
+  release({items:[doc.segments[1]]})
+  await new Promise(resolve=>setTimeout(resolve,0))
+  expect(screen.getByRole('button',{name:'定位台词 第一句相机'})).toBeTruthy()
+})

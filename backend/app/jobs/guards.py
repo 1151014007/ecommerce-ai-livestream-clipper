@@ -3,8 +3,24 @@ from app.contracts import DomainError
 
 
 async def validate_guards(session, actor, source, guards):
-    if set(guards) - {"transcript_head", "products_hash"}:
+    if set(guards) - {"transcript_head", "products_hash", "clip_head"}:
         raise DomainError(409, "guard_unsupported", "任务版本检查类型未配置")
+    if "clip_head" in guards:
+        from uuid import UUID
+        from app.features.clips.models import Clip
+
+        expected = guards["clip_head"]
+        clip = await session.scalar(
+            select(Clip)
+            .where(
+                Clip.id == UUID(expected["clip_id"]),
+                Clip.owner_id == actor.user_id,
+                Clip.source_id == source.id,
+            )
+            .with_for_update()
+        )
+        if not clip or str(clip.revision_id) != expected["revision_id"]:
+            raise DomainError(409, "clip_changed", "切片已变更，请重新检查任务")
     if "transcript_head" in guards:
         from app.features.transcripts.models import TranscriptHead
 

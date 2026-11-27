@@ -11,6 +11,9 @@ from app.core.config import ROOT, get_settings
 from app.core.db import Base, Database, assert_test_database
 from app.main import create_app
 from scripts.bootstrap import ensure_admin
+from app.jobs.service import JobService
+from app.jobs.worker import Worker
+from app.jobs.load import load_handlers
 
 
 async def main():
@@ -49,10 +52,21 @@ async def main():
             server.should_exit = True
 
         watcher = asyncio.create_task(watch_stop())
+        stopping = asyncio.Event()
+
+        async def work():
+            worker = Worker(JobService(db, cfg), load_handlers(db, cfg), "isolated-browser-worker")
+            while not stopping.is_set():
+                if not await worker.run_once():
+                    await asyncio.sleep(0.2)
+
+        worker_task = asyncio.create_task(work())
         try:
             await server.serve()
         finally:
             watcher.cancel()
+            stopping.set()
+            await worker_task
     finally:
         assert db.schema.startswith("test_e2e_")
         async with db.engine.begin() as connection:

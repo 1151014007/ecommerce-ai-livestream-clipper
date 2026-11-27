@@ -4,9 +4,11 @@ from app.jobs.models import BudgetDay, Job, JobEvent, JobStep, Quote, UsageCall
 from app.features.transcripts.models import TranscriptHead, TranscriptRevision
 from app.features.products.models import Product
 from app.features.analysis.models import AnalysisRun,AnalysisBatch
+from app.features.clips.models import Clip, ClipRevision, ClipOutput
 
 __all__ = ["User", "Session", "Source", "SourceFile", "SourceRevision", "Upload", "UploadPart", "AudioChunk"]
 __all__ += ['BudgetDay', 'Job', 'JobEvent', 'JobStep', 'Quote', 'UsageCall']
 __all__ += ['TranscriptHead', 'TranscriptRevision']
 __all__ += ['Product']
 __all__ += ['AnalysisRun','AnalysisBatch']
+__all__ += ['Clip', 'ClipRevision', 'ClipOutput']

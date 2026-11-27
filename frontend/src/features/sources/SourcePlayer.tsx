@@ -6,13 +6,13 @@ import type { LocalSourceBinding,LocalHandle } from '../../media/fileBinding'
 import { prepareLocal,importLocal } from './importSession'
 import { normalizedPreview } from '../../media/localPreview'
 
-export default function SourcePlayer({source,onChanged,seekRequest,onTime}:{source:Source;onChanged:(s:Source)=>void;seekRequest?:{ms:number;serial:number};onTime?:(ms:number)=>void}){
+export default function SourcePlayer({source,onChanged,seekRequest,onTime}:{source:Source;onChanged:(s:Source)=>void;seekRequest?:{ms:number;serial:number;play?:boolean};onTime?:(ms:number)=>void}){
   const [binding,setBinding]=useState<LocalSourceBinding|undefined>(()=>currentBinding(source.id))
   const [status,setStatus]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false)
   const [previewURL,setPreviewURL]=useState<string|undefined>(()=>currentBinding(source.id)?.preview?.url)
   const controller=useRef<AbortController|null>(null)
-  const video=useRef<HTMLVideoElement>(null),pendingSeek=useRef<number|null>(null)
-  function applySeek(ms:number){pendingSeek.current=ms;if(video.current&&video.current.readyState>=1){video.current.currentTime=Math.max(0,(ms-(binding?.preview?.start_ms||0))/1000);pendingSeek.current=null}}
+  const video=useRef<HTMLVideoElement>(null),pendingSeek=useRef<number|null>(null),pendingPlay=useRef(false)
+  function applySeek(ms:number){pendingSeek.current=ms;if(video.current&&video.current.readyState>=1){video.current.currentTime=Math.max(0,(ms-(binding?.preview?.start_ms||0))/1000);pendingSeek.current=null;if(pendingPlay.current){pendingPlay.current=false;void video.current.play().catch(()=>setStatus('已定位，请点击播放'))}}}
   useEffect(()=>{
     const run=new AbortController();controller.current=run
     if(source.mode==='local'&&!currentBinding(source.id)){
@@ -30,6 +30,7 @@ export default function SourcePlayer({source,onChanged,seekRequest,onTime}:{sour
   },[source.id])
   useEffect(()=>{
     const target=Math.max(0,Math.min(seekRequest?.ms||0,(source.duration_ms||1)-1))
+    pendingPlay.current=!!seekRequest?.play
     if(!binding||Math.abs(binding.metadata.pts_start_seconds)<.001){if(seekRequest){if(video.current)applySeek(target);else setStatus('请重新连接原视频后定位台词')}return}
     if(binding.preview&&target>=binding.preview.start_ms&&target<binding.preview.end_ms){setPreviewURL(binding.preview.url);if(seekRequest)applySeek(target);return}
     if(binding.metadata.has_audio&&!source.metadata.audio_verified)return

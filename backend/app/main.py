@@ -15,6 +15,7 @@ from app.features.sources.audio import router as audio_router
 from app.features.transcripts.router import router as transcripts_router
 from app.features.products.router import router as products_router
 from app.features.analysis.router import router as analysis_router
+from app.features.clips.router import router as clips_router
 
 
 def create_app(cfg=None, db=None):
@@ -69,6 +70,7 @@ def create_app(cfg=None, db=None):
     app.include_router(transcripts_router)
     app.include_router(products_router)
     app.include_router(analysis_router)
+    app.include_router(clips_router)
     return app
 
 

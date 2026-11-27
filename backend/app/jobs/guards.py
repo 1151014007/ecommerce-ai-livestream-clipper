@@ -2,9 +2,20 @@ from sqlalchemy import select
 from app.contracts import DomainError
 
 
-async def validate_guards(session, actor, source, guards):
-    if set(guards) - {"transcript_head", "products_hash", "clip_head"}:
+async def validate_guards(session, actor, source, guards, *, db=None, cfg=None):
+    if set(guards) - {"transcript_head", "products_hash", "clip_head", "export_approvals"}:
         raise DomainError(409, "guard_unsupported", "任务版本检查类型未配置")
+    if "export_approvals" in guards:
+        from uuid import UUID
+        from app.features.exports.approval import ApprovalService
+
+        if db is None or cfg is None:
+            raise DomainError(409, "guard_unavailable", "交付审核检查未配置")
+        service = ApprovalService(db, cfg)
+        for value in guards["export_approvals"]:
+            _, context = await service.validate(session, actor, UUID(value), lock=True)
+            if context["source"].id != source.id:
+                raise DomainError(409, "package_source", "交付包原片不一致")
     if "clip_head" in guards:
         from uuid import UUID
         from app.features.clips.models import Clip

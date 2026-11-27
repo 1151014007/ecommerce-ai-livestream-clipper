@@ -157,7 +157,7 @@ class JobService:
                 raise DomainError(409, "source_changed", "原始内容已变更，请重新检查")
             from app.jobs.guards import validate_guards
 
-            await validate_guards(session, actor, source, command.get("guards", {}))
+            await validate_guards(session, actor, source, command.get("guards", {}), db=self.db, cfg=self.cfg)
             calls = command["calls"]
             reserve = self.cfg.cloud_credit_reserve_per_call * calls
             if calls and not self.cfg.cloud_enabled:

@@ -7,6 +7,7 @@ from app.features.analysis.models import AnalysisRun,AnalysisBatch
 from app.features.clips.models import Clip, ClipRevision, ClipOutput
 from app.features.renders.models import RenderArtifact
 from app.features.renders.receipts import ClientRenderReceipt
+from app.features.exports.models import ClipApproval,Export,ReceiptVideoUpload
 
 __all__ = ["User", "Session", "Source", "SourceFile", "SourceRevision", "Upload", "UploadPart", "AudioChunk"]
 __all__ += ['BudgetDay', 'Job', 'JobEvent', 'JobStep', 'Quote', 'UsageCall']
@@ -16,3 +17,4 @@ __all__ += ['AnalysisRun','AnalysisBatch']
 __all__ += ['Clip', 'ClipRevision', 'ClipOutput']
 __all__ += ['RenderArtifact']
 __all__ += ['ClientRenderReceipt']
+__all__ += ['ClipApproval','Export','ReceiptVideoUpload']

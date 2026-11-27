@@ -24,7 +24,7 @@ export async function exportLocalBatch(clips:Clip[],source:Source,writer:Archive
     onStage(i,receiptRecorded?'成片已生成 · 浏览器回执已记录':'成片已生成 · 回执未同步，请保留包内清单')
   }
   if(!completed.length)throw new Error('没有片段完成，请检查原文件连接与各条错误后重试')
-  const manifest={schema:'live-clip-package/v1',created_at:new Date().toISOString(),origin:'browser',verification:'client_reported',
+  const manifest={schema:'live-clip-package/v1',created_at:new Date().toISOString(),origin:'browser',verification:'client_reported',purpose:'review_preview',approved:false,
     note:'文件由浏览器生成；服务器未解码核验。快速复制的切点受关键帧影响。',source_rights:source.rights,completed,failed}
   await writer.add('manifest.json',new TextEncoder().encode(JSON.stringify(manifest,null,2)),signal)
   return {completed,failed}

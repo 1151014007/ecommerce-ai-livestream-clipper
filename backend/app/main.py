@@ -20,6 +20,9 @@ from app.features.renders.router import router as renders_router
 from app.features.renders.receipts import router as receipts_router
 from app.features.clips.review import router as clip_content_router
 from app.features.clips.cover import router as clip_cover_router
+from app.features.exports.router import router as exports_router
+from app.features.renders.client_verify import router as client_verify_router
+from app.features.deliveries.router import router as deliveries_router
 
 
 def create_app(cfg=None, db=None):
@@ -79,6 +82,9 @@ def create_app(cfg=None, db=None):
     app.include_router(receipts_router)
     app.include_router(clip_content_router)
     app.include_router(clip_cover_router)
+    app.include_router(exports_router)
+    app.include_router(client_verify_router)
+    app.include_router(deliveries_router)
     return app
 
 

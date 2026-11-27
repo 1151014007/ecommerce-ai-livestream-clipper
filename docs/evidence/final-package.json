@@ -1,0 +1,91 @@
+{
+  "source_sha256": "0ea2b1471db47fbd48f41d4dee8b82ff6afffd0483539379065a8189b7c30100",
+  "clips": [
+    {
+      "title": "SJ4000 · 拆封与机身",
+      "range": {
+        "end_ms": 53500,
+        "start_ms": 38750
+      },
+      "verification": "server_decoded",
+      "files": [
+        {
+          "path": "clip-3bb3c676-394a-430b-a571-2f120ef57528/cover.png",
+          "sha256": "d7613b0ce3b1d8b632f3d4318dfceeac21deebd78661793f590fa4738d5fbe57",
+          "size_bytes": 96113
+        },
+        {
+          "path": "clip-3bb3c676-394a-430b-a571-2f120ef57528/subtitles.srt",
+          "sha256": "31d618d9ad3bd576efdfb3614bd5fc37232ab05b6525e7e0952030350a25dca6",
+          "size_bytes": 116
+        },
+        {
+          "path": "clip-3bb3c676-394a-430b-a571-2f120ef57528/subtitles.vtt",
+          "sha256": "114af2d5e91f6ce2e865f2b07bb2bde93e25ca01ed86390f9f167dc33b15fd65",
+          "size_bytes": 120
+        },
+        {
+          "path": "clip-3bb3c676-394a-430b-a571-2f120ef57528/video.mp4",
+          "sha256": "36e1f5b534fd209a6c9113c0c358c861968c6009aeba5dd730f8b739a99a60bc",
+          "size_bytes": 1233151
+        },
+        {
+          "path": "clip-3bb3c676-394a-430b-a571-2f120ef57528/copy.md",
+          "sha256": "cb948b440b8692b434d18cc3d86a7d18046ca3d3bfc524efcfc60d726483ac6b",
+          "size_bytes": 330
+        },
+        {
+          "path": "clip-3bb3c676-394a-430b-a571-2f120ef57528/edit.json",
+          "sha256": "3952e8c0eee7e1ff210824ad0cd46dd5d916e28fc2192c3109a043e21460b46b",
+          "size_bytes": 1194
+        }
+      ]
+    },
+    {
+      "title": "SJ4000 · 包装细节",
+      "range": {
+        "end_ms": 25000,
+        "start_ms": 19160
+      },
+      "verification": "server_decoded",
+      "files": [
+        {
+          "path": "clip-339ebffd-e698-4381-a682-198cc024ce63/cover.png",
+          "sha256": "dc55a9ae6c611396f775a98319ffc3e4f43128ec09ebe8a595719b7c7c835477",
+          "size_bytes": 136033
+        },
+        {
+          "path": "clip-339ebffd-e698-4381-a682-198cc024ce63/subtitles.srt",
+          "sha256": "00020aff931a6f330c259fadfdf5e5aae310180f1be510c67a93d15cbc6f8bbc",
+          "size_bytes": 117
+        },
+        {
+          "path": "clip-339ebffd-e698-4381-a682-198cc024ce63/subtitles.vtt",
+          "sha256": "ed20c7bc222db9577417fd0394d604eff6d317d353299a3f15f579d471a0a4e1",
+          "size_bytes": 121
+        },
+        {
+          "path": "clip-339ebffd-e698-4381-a682-198cc024ce63/video.mp4",
+          "sha256": "2ffc5ce44745330e6530dbabfb5d315e49f0830777870c51589f58b27b251fe0",
+          "size_bytes": 716179
+        },
+        {
+          "path": "clip-339ebffd-e698-4381-a682-198cc024ce63/copy.md",
+          "sha256": "60b881d1e3274d145d26e40637f9cb4c4923b484ccf9648a1580f12951c224ef",
+          "size_bytes": 327
+        },
+        {
+          "path": "clip-339ebffd-e698-4381-a682-198cc024ce63/edit.json",
+          "sha256": "b9dfb789b824afc6ebe34d246097e0bc4395ac9c88de1c86e42ccc869378ed4d",
+          "size_bytes": 1188
+        }
+      ]
+    }
+  ],
+  "size_bytes": 2192594,
+  "sha256": "c6e93c1b2a42222f10fc348e372be5dcf2221d52e2886bf99ed520264f7aab44",
+  "independent_decode": "passed",
+  "all_file_hashes": "passed",
+  "delivery": "not_configured",
+  "new_model_calls": 0
+}

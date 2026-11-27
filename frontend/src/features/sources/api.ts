@@ -4,7 +4,7 @@ import { createSHA256 } from 'hash-wasm'
 export type Source = {id:string; name:string; filename:string; mode:'local'|'uploaded'; revision:number;
   revision_id:string|null; duration_ms:number|null; size_bytes:number|null; sha256:string|null;
   verification:'pending'|'client_reported'|'server_decoded'; metadata:{width?:number;height?:number;browser_playable?:boolean;pts_start_seconds?:string;audio_verified?:boolean;audio_chunks?:number;audio_bytes?:number};
-  created_at:string; rights:{status:string}}
+  created_at:string; rights_version?:number; rights:{status:string;author?:string;source_url?:string;license?:string;note?:string}}
 export type Upload = {id:string;part_size:number;parts:number;received:{index:number;sha256:string}[]}
 
 export async function hashFile(file:File, signal?:AbortSignal, progress?:(n:number)=>void) {

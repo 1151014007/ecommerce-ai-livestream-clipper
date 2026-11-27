@@ -17,3 +17,13 @@ it('saves canonical boundaries and crop only on explicit save, preserving the ex
   const body=JSON.parse(writes()[0][1]!.body as string)
   expect(body.expected_revision_id).toBe('r1');expect(body.document.range.start_ms).toBe(19500);expect(body.document.ratio).toBe('9:16')
 })
+it('does not mark a document dirty when database JSON key order changes after rendering',()=>{
+  vi.spyOn(http,'api').mockResolvedValue({items:[]})
+  const doc={source_id:'s',range:{start_ms:0,end_ms:1000},ratio:'original' as const,crop_center:{x:.5,y:.5},title:'包装',cover_ms:500,cues:[],copy:'',cover_text:'',burn_subtitles:true,segment_ids:[],transcript_revision_id:null,product_id:null}
+  const clip={id:'c',revision_id:'r',number:1,document:doc,document_hash:'a',active_render_id:null,approved_revision_id:null}
+  const props={clip,sourceDurationMs:2000,onSaved:()=>{},onClose:()=>{},onSeek:()=>{}}
+  const view=render(<ClipEditor {...props}/>)
+  const reordered=Object.fromEntries(Object.entries(doc).reverse()) as typeof doc
+  view.rerender(<ClipEditor {...props} clip={{...clip,document:reordered}}/>)
+  expect(screen.getByRole('button',{name:'保存新版本'}).hasAttribute('disabled')).toBe(true)
+})

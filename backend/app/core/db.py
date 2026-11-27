@@ -22,6 +22,9 @@ def assert_test_database(url: str):
 
 class Database:
     def __init__(self, url: str, schema: str = "clipper"):
+        # API, scripts and worker subprocesses must register the same FK targets.
+        import app.models  # noqa: F401
+
         if not re.fullmatch(r"[a-z][a-z0-9_]{0,62}", schema):
             raise ValueError("Invalid database schema")
         self.schema = schema

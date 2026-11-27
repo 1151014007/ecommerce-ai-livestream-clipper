@@ -1,0 +1,19 @@
+{
+  "source_sha256": "0ea2b1471db47fbd48f41d4dee8b82ff6afffd0483539379065a8189b7c30100",
+  "range_ms": [
+    19160,
+    25000
+  ],
+  "native_duration_ms": 5840,
+  "browser_duration_ms": 5840,
+  "duration_difference_ms": 0,
+  "first_frame_32x32_mean_absolute_channel_difference": 0.81,
+  "dimensions": [
+    396,
+    704
+  ],
+  "browser_output_sha256": "bd4dde572988c7498c0fe47ef906ef4366a915c9655693ea9c120a7c4c8be70a",
+  "native_output_sha256": "c8e0b01722763125610af62a82b2655ab891f6283114f04586ae64bffe7d42a8",
+  "new_model_calls": 0,
+  "note": "同一真实片段、范围及裁切配方；编码器版本/预设不同，不要求字节相同。像素比较不代替逐帧时间基准。"
+}

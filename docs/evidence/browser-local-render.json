@@ -1,0 +1,19 @@
+{
+  "browser": "Microsoft Edge",
+  "source_sha256": "0ea2b1471db47fbd48f41d4dee8b82ff6afffd0483539379065a8189b7c30100",
+  "range_ms": [
+    19160,
+    25000
+  ],
+  "output_bytes": 1135610,
+  "archive_bytes": 1290697,
+  "duration_ms": 5840,
+  "width": 396,
+  "height": 704,
+  "elapsed_ms": 13182,
+  "js_main_thread_heap_bytes": 20209231,
+  "memory_note": "浏览器 JS 主线程快照，未覆盖 WASM worker 与浏览器进程总内存；不作为全量峰值声明。",
+  "verification": "client_reported",
+  "independent_native_decode": "passed",
+  "new_model_calls": 0
+}

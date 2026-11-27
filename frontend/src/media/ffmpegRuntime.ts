@@ -4,14 +4,18 @@ import wasmURL from '@ffmpeg/core/wasm?url'
 import { mediaDuration } from './timebase'
 
 let active:symbol|null=null
+const mediaListeners=new Set<()=>void>()
+export const mediaBusy=()=>active!==null
+export function subscribeMedia(listener:()=>void){mediaListeners.add(listener);return()=>{mediaListeners.delete(listener)}}
+function notifyMedia(){mediaListeners.forEach(listener=>listener())}
 export type VideoMetadata={duration_ms:number;width:number;height:number;pts_start_seconds:number;has_audio:boolean}
 export async function withVideo<T>(file:File,signal:AbortSignal,action:(ffmpeg:FFmpeg,path:string)=>Promise<T>) {
   signal.throwIfAborted()
   if(active)throw new Error('另一个本机媒体任务正在处理，请稍后重试')
-  const token=Symbol('media-worker');active=token
+  const token=Symbol('media-worker');active=token;notifyMedia()
   const ffmpeg=new FFmpeg()
   let terminated=false
-  const terminate=()=>{if(!terminated){terminated=true;ffmpeg.terminate();if(active===token)active=null}}
+  const terminate=()=>{if(!terminated){terminated=true;ffmpeg.terminate();if(active===token){active=null;notifyMedia()}}}
   signal.addEventListener('abort',terminate,{once:true})
   try{
     await ffmpeg.load({coreURL,wasmURL},{signal})

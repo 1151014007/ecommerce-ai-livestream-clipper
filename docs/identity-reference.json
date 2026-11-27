@@ -1,0 +1,38 @@
+[
+  {
+    "reference": "app/core/db.py",
+    "reference_repository": "https://github.com/1151014007/ecommerce-ai-content-creation-platform",
+    "sha256": "b288fed4fc91ad1b4d6caa02500daae4643a6f18f91f8a937d3bbeb214a0d6b4",
+    "use": "Project-owned identity helpers adapted into isolated application; no business data copied."
+  },
+  {
+    "reference": "app/core/security.py",
+    "reference_repository": "https://github.com/1151014007/ecommerce-ai-content-creation-platform",
+    "sha256": "bdfc8185de51e06176481c7c0e1283c9bbcbec0ee7bfde8a2fe7cb2f10360096",
+    "use": "Project-owned identity helpers adapted into isolated application; no business data copied."
+  },
+  {
+    "reference": "app/dependencies/auth.py",
+    "reference_repository": "https://github.com/1151014007/ecommerce-ai-content-creation-platform",
+    "sha256": "deac13088166dba59e1587b4201d4a74f1186e292d55b5abb95ac9f15c442f53",
+    "use": "Project-owned identity helpers adapted into isolated application; no business data copied."
+  },
+  {
+    "reference": "app/api/v1/auth.py",
+    "reference_repository": "https://github.com/1151014007/ecommerce-ai-content-creation-platform",
+    "sha256": "649349388d89582752cba7d268e46877efb2c3b6c60d7b10a2ef27b616567d54",
+    "use": "Project-owned identity helpers adapted into isolated application; no business data copied."
+  },
+  {
+    "reference": "app/models/identity.py",
+    "reference_repository": "https://github.com/1151014007/ecommerce-ai-content-creation-platform",
+    "sha256": "8dbd6e1cbb53b3958626aa5056760dc8c9f718deb0a80704f905d4b2ae15c55c",
+    "use": "Project-owned identity helpers adapted into isolated application; no business data copied."
+  },
+  {
+    "reference": "scripts/bootstrap.py",
+    "reference_repository": "https://github.com/1151014007/ecommerce-ai-content-creation-platform",
+    "sha256": "9e00b9cf094727684d6d3e0322bd7598b71a784a9192f08136febdb6377c3b83",
+    "use": "Project-owned identity helpers adapted into isolated application; no business data copied."
+  }
+]

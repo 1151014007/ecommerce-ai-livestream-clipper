@@ -1,0 +1,19 @@
+{
+  "viewport": [
+    1440,
+    960
+  ],
+  "device_scale_factor": 1,
+  "screenshots": [
+    "01-lives.png",
+    "02-import.png",
+    "03-workspace.png",
+    "04-candidates.png",
+    "05-clip-editor.png",
+    "06-cover-copy.png",
+    "07-package.png",
+    "08-task-records.png"
+  ],
+  "origin": "Actual local app, persistent licensed case, no mock routes or design images",
+  "new_model_calls": 0
+}

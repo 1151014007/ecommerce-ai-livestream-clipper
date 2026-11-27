@@ -28,7 +28,7 @@ def subtitles(doc):
     return srt, vtt
 
 
-def ass(doc, width, height):
+def ass(doc, width, height, font_name="sans-serif"):
     # User text is plain text, never an ASS override or FFmpeg filter expression.
     def text(value):
         return (
@@ -51,7 +51,7 @@ PlayResY: {height}
 WrapStyle: 0
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Default,sans-serif,{size},&H00FFFFFF,&H00FFFFFF,&H00333333,&H80000000,0,0,0,0,100,100,0,0,1,1,0,2,12,12,{max(12, round(height * 0.055))},1
+Style: Default,{font_name},{size},&H00FFFFFF,&H00FFFFFF,&H00333333,&H80000000,0,0,0,0,100,100,0,0,1,1,0,2,12,12,{max(12, round(height * 0.055))},1
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """

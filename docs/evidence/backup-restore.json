@@ -1,0 +1,16 @@
+{
+  "snapshot_files_verified": 10,
+  "restored_to_separate_test_database": true,
+  "table_counts_match": {
+    "User": 1,
+    "Source": 2,
+    "Clip": 2,
+    "RenderArtifact": 1,
+    "Export": 1,
+    "Job": 2
+  },
+  "password_hash_preserved": true,
+  "restored_package_sha256": "4cd75fd93214aeb0a965a1608ef75b14ea09e1698b1e46ce01d6d0c8e7114319",
+  "independent_video_decode": true,
+  "new_model_calls": 0
+}

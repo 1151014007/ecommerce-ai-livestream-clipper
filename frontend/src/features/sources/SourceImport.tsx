@@ -44,7 +44,7 @@ export default function SourceImport({onImported,onClose}:{onImported:(s:Source)
       <form onSubmit={submit}>
         <div className="segmented-control"><button type="button" aria-pressed={mode==='local'} disabled={busy} onClick={()=>{setMode('local');pending.current=null}}>本机视频</button><button type="button" aria-pressed={mode==='uploaded'} disabled={busy} onClick={()=>{setMode('uploaded');pending.current=null}}>上传原片</button></div>
         <label>直播名称<input ref={input} value={name} disabled={busy} onChange={e=>{setName(e.target.value);pending.current=null}} placeholder="例如：运动相机新品讲解" required maxLength={200}/></label>
-        <label className="file-picker"><FileVideo size={24}/><strong>{file?file.name:'选择原始录像'}</strong><span>{mode==='local'?'原视频留在本机 · 最大 8 GiB / 6 小时':'MP4、MOV、MKV、WebM · 最大 1 GiB / 30 分钟'}</span>
+        <label className="file-picker"><FileVideo size={24}/><strong>{file?file.name:'选择原始录像'}</strong><span>{mode==='local'?'原视频留在本机 · 最大 2 GiB / 6 小时':'MP4、MOV、MKV、WebM · 最大 1 GiB / 30 分钟'}</span>
           <input aria-label="原视频" type="file" accept=".mp4,.mov,.mkv,.webm" disabled={busy} required={!file}
             onClick={e=>{if(mode==='local'&&supportsFileHandle()){e.preventDefault();pickLocalFile().then(picked=>{setFile(picked.file);handle.current=picked.handle;pending.current=null;binding.current=null}).catch(err=>{if(err.name!=='AbortError')setError('无法读取文件位置，请重新选择')})}}}
             onChange={e=>{setFile(e.target.files?.[0]||null);handle.current=undefined;pending.current=null;binding.current=null}}/></label>

@@ -21,7 +21,7 @@ export async function ensureSameFile(file:File,expected:Fingerprint,signal:Abort
 }
 
 export async function bindSource(file:File,signal:AbortSignal,handle?:LocalHandle,expected?:Fingerprint):Promise<LocalSourceBinding> {
-  if(file.size<=0||file.size>8*1024**3)throw new Error('本机视频大小需在 8 GiB 以内')
+  if(file.size<=0||file.size>2*1024**3)throw new Error('本机视频大小需在 2 GiB 以内')
   const sha256=await hashInWorker(file,signal)
   if(expected&&(file.size!==expected.size||sha256!==expected.sha256))throw new Error('所选文件与原视频内容不一致，请选择原文件')
   const metadata=await probeLocalVideo(file,signal)

@@ -9,7 +9,7 @@ import shutil
 import tempfile
 import time
 from app.contracts import DomainError
-from app.media.cover import caption_cover
+from app.media.cover import caption_cover, configured_font
 from app.media.probe import DEMUXERS, probe
 from app.media.subtitles import ass, subtitles
 
@@ -174,9 +174,11 @@ async def render_media(path, doc, info, output_dir, cfg, *, cancel_check=None):
         if doc.get("burn_subtitles", True) and doc["cues"]:
             fonts = stage / "fonts"
             fonts.mkdir()
-            if cfg.chinese_font_path and Path(cfg.chinese_font_path).is_file():
-                shutil.copyfile(cfg.chinese_font_path, fonts / ("font" + Path(cfg.chinese_font_path).suffix))
-            (stage / "captions.ass").write_text(ass(doc, width, height), encoding="utf-8")
+            family = configured_font(cfg, 16).getname()[0]
+            if not family or any(char in family for char in ",\r\n"):
+                raise DomainError(409, "font_invalid", "字体名称无法用于字幕样式")
+            shutil.copyfile(cfg.chinese_font_path, fonts / ("font" + Path(cfg.chinese_font_path).suffix))
+            (stage / "captions.ass").write_text(ass(doc, width, height, family), encoding="utf-8")
             filters += ",subtitles=filename=captions.ass:fontsdir=fonts"
         extension = path.suffix.lower().lstrip(".")
         args = [

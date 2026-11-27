@@ -158,6 +158,21 @@ async def test_real_crop_burns_crlf_chinese_subtitles(settings, tmp_path, ratio,
     assert sum(1 for i in range(0, len(frame), 3) if min(frame[i : i + 3]) > 180) > 8
 
 
+async def test_invalid_configured_font_does_not_publish_silently_missing_subtitles(settings, tmp_path):
+    from app.media.ffmpeg import render_media
+    path = tmp_path / "input.mp4"
+    markers(path, settings)
+    font = tmp_path / "invalid.otf"
+    font.write_bytes(b"not an actual font")
+    cfg = settings.model_copy(update={"chinese_font_path": str(font)})
+    doc = document(burn=True)
+    doc["cover_text"] = ""
+    with pytest.raises(DomainError) as error:
+        await render_media(path, doc, await probe(path, cfg), tmp_path / "output", cfg)
+    assert error.value.code == "font_invalid"
+    assert not (tmp_path / "output").exists()
+
+
 async def test_cancel_timeout_disk_failure_never_publish_or_overwrite(settings, tmp_path, monkeypatch):
     from app.media.ffmpeg import render_media
 

@@ -43,7 +43,7 @@ class NewSource(Input):
     filename: str = Field(min_length=1, max_length=200)
     rights: Rights = Field(default_factory=Rights)
     sha256: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
-    size_bytes: int | None = Field(default=None, gt=0, le=8 * 1024**3)
+    size_bytes: int | None = Field(default=None, gt=0, le=2 * 1024**3)
     duration_ms: int | None = Field(default=None, gt=0, le=6 * 3600 * 1000)
 
     @field_validator("filename")

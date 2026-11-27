@@ -1,0 +1,22 @@
+Clip Studio — third-party components
+
+React, React DOM and React Router: MIT. See the corresponding license files.
+Lucide: see Lucide.txt.
+fflate: MIT. See fflate-MIT.txt.
+hash-wasm: MIT. See hash-wasm-MIT.txt.
+
+@ffmpeg/ffmpeg and @ffmpeg/util are MIT wrapper libraries.
+@ffmpeg/core 0.12.10 is the unmodified official single-thread WebAssembly core.
+Its npm package declares GPL-2.0-or-later. See GPL-2.0.txt.
+FFmpeg and its linked external libraries retain their own licenses.
+Upstream source/build scripts: https://github.com/ffmpegwasm/ffmpeg.wasm
+Library versions: https://ffmpegwasm.netlify.app/docs/overview/#libraries
+License explanation: https://ffmpegwasm.netlify.app/docs/faq/#what-is-the-license-of-ffmpegwasm
+
+Noto Sans CJK SC Regular: SIL Open Font License 1.1, unmodified.
+Full license: /fonts/OFL.txt
+
+Showcase footage: SJ4000 unboxing, Devidutta sahoo, Wikimedia Commons,
+Creative Commons Attribution 3.0. Trimmed, cropped, transcoded, captioned.
+Source: https://commons.wikimedia.org/wiki/File:SJ4000_unboxing.webm
+License: https://creativecommons.org/licenses/by/3.0/

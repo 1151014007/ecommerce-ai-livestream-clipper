@@ -1,0 +1,15 @@
+.git
+.env
+.env.*
+!.env.example
+.local
+.superpowers
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/node_modules
+frontend/dist
+frontend/test-results
+frontend/playwright-report
+*.log

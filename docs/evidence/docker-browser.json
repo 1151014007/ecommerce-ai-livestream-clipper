@@ -1,0 +1,10 @@
+{
+  "isolation_headers": "passed",
+  "native_package_hash": "da0efe1122e394dfea0c083786393a79ebdcc2f86b013eb39bc559736a43cff4",
+  "native_video_decode": "server and independent host decode passed",
+  "native_range": "passed",
+  "browser_wasm_encode": "passed",
+  "browser_package_approved": false,
+  "new_model_calls": 0,
+  "note": "Real licensed product excerpt from the checked-in example package; no synthetic showcase footage."
+}

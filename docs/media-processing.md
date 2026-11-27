@@ -18,4 +18,4 @@
 
 逐条产出视频、真实帧封面、SRT/VTT、文案和编辑 JSON，逐项计算哈希。最多 10 条，ZIP 按 1 MiB 块顺序写入并等待下游写入完成；直接写文件上限 250 MiB，Blob 下载回退上限 64 MiB，均包括 ZIP 头与清单。编码失败的条目记入清单，其余条目保留；存储写入失败或取消会 abort 文件事务，不关闭成一个不完整的成功包。生成的回执只记录版本、文件哈希与浏览器报告，不能把上传的 `verification` 改成服务器核验级别。
 
-真实样例记录见 `docs/evidence/browser-local-render.json` 和 `native-browser-comparison.json`：实际浏览器编码、取消/重新导出、下载、解包、哈希和独立原生解码。内存指标只是 JS 主线程使用量快照，未覆盖 WASM worker 或浏览器进程总内存，不作为全量峰值声明。8 GiB/6 小时属于入口设计限制，完整长媒体性能验收须单列披露。
+真实样例记录见 `docs/evidence/browser-local-render.json` 和 `native-browser-comparison.json`：实际浏览器编码、取消/重新导出、下载、解包、哈希和独立原生解码。内存指标只是 JS 主线程使用量快照，未覆盖 WASM worker 或浏览器进程总内存，不作为全量峰值声明。原计划的8 GiB入口未获验证。当前发布版保守限制为2 GiB/6小时；完整长媒体性能验收须单列披露。

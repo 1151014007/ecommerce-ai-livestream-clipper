@@ -214,7 +214,7 @@ async def limits(request: Request, actor: Owner):
         "overlap_ms": cfg.asr_overlap_ms,
         "audio_chunk_max_bytes": 8 * 1024**2,
         "audio_total_max_bytes": 256 * 1024**2,
-        "local_max_bytes": 8 * 1024**3,
+        "local_max_bytes": 2 * 1024**3,
         "local_max_duration_ms": 6 * 3600 * 1000,
         "format": "mp3",
     }

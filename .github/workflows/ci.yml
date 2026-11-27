@@ -1,0 +1,58 @@
+name: Verify Clip Studio
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18.6-bookworm
+        env:
+          POSTGRES_USER: clipper
+          POSTGRES_PASSWORD: ci-test-only-password
+          POSTGRES_DB: live_clipper_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U clipper -d live_clipper_test"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    defaults:
+      run: {working-directory: backend}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: {version: '0.12.5', enable-cache: true}
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-cjk
+      - run: uv sync --locked --python 3.12
+      - name: Create ephemeral test profile
+        run: |
+          uv run python - <<'PY'
+          from pathlib import Path
+          import secrets
+          url='postgresql+asyncpg://clipper:ci-test-only-password@127.0.0.1:5432/live_clipper_test'
+          Path('../.env').write_text('\n'.join([
+              'DATABASE_URL='+url,'TEST_DATABASE_URL='+url,
+              'SESSION_SECRET='+secrets.token_urlsafe(48),
+              'BOOTSTRAP_ADMIN_PASSWORD='+secrets.token_urlsafe(24),
+              'CHINESE_FONT_PATH=/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc',
+              'CLOUD_ENABLED=false','CLOUD_BULK_ENABLED=false',
+              'CLOUD_DAILY_LIMIT_CREDITS=0','CLOUD_MAX_RESERVED_CREDITS_PER_RUN=0',
+          ])+'\n')
+          PY
+      - run: uv run ruff check app tests scripts
+      - run: uv run pytest -q
+      - run: uv run python -m scripts.verify_release --offline
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run: {working-directory: frontend}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version-file: '.node-version', cache: npm, cache-dependency-path: frontend/package-lock.json}
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - run: npm run build

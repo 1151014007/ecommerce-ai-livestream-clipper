@@ -3,15 +3,22 @@ from PIL import Image, ImageDraw, ImageFont
 from app.contracts import DomainError
 
 
+def configured_font(cfg, size):
+    if not cfg.chinese_font_path or not Path(cfg.chinese_font_path).is_file():
+        raise DomainError(409, "font_missing", "请配置可用的中文字体路径")
+    try:
+        return ImageFont.truetype(cfg.chinese_font_path, size)
+    except (OSError, ValueError):
+        raise DomainError(409, "font_invalid", "配置的中文字体无法读取") from None
+
+
 def caption_cover(path, text, cfg):
     if not text:
         return
     with Image.open(path) as frame:
         image = frame.convert("RGB")
         w, h = image.size
-    if not cfg.chinese_font_path or not Path(cfg.chinese_font_path).is_file():
-        raise DomainError(409, "font_missing", "请配置可用的中文字体路径")
-    font = ImageFont.truetype(cfg.chinese_font_path, max(14, round(min(w, h) * 0.055)))
+    font = configured_font(cfg, max(14, round(min(w, h) * 0.055)))
     draw = ImageDraw.Draw(image)
     lines = []
     line = ""

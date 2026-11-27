@@ -16,7 +16,7 @@ async def settings(request: Request, actor: Annotated[Actor, Depends(get_actor)]
         "asr_model": cfg.asr_model,
         "daily_reserved_limit": str(cfg.cloud_daily_limit_credits),
         "registration_enabled": False,
-        "local_video_max_gib": 8,
+        "local_video_max_gib": 2,
         "uploaded_video_max_gib": 1,
         "clip_max_seconds": 60,
         "package_max_mib": 250,

@@ -61,6 +61,8 @@ class ProductService(SourceService):
                 raise DomainError(422, "product_keywords", "每个关键词需为1到40字符，最多10个")
             head = await session.get(TranscriptHead, source_id)
             if body.segment_ids:
+                if head is None or body.expected_transcript_revision_id != head.revision_id:
+                    raise DomainError(409, "transcript_changed", "请按当前转写版本确认商品归属")
                 revision = await session.get(TranscriptRevision, head.revision_id) if head else None
                 known = {s["id"] for s in revision.segments} if revision else set()
                 if not set(body.segment_ids) <= known:

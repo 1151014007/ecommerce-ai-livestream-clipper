@@ -80,6 +80,9 @@ class ReviewService(AnalysisService):
                             "revision": record.get("revision", 0),
                             "decision": record.get("decision"),
                             "review_reason": record.get("reason", ""),
+                            "reviewed_title": record.get("candidate", {}).get("title")
+                            if record.get("candidate")
+                            else None,
                         }
                     )
             return {"items": result, "generation_state": job.state}

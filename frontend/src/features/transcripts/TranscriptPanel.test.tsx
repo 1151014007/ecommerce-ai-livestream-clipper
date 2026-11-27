@@ -1,0 +1,26 @@
+import { cleanup,fireEvent,render,screen,waitFor } from '@testing-library/react'
+import { afterEach,expect,it,vi } from 'vitest'
+import * as http from '../../lib/http'
+import TranscriptPanel from './TranscriptPanel'
+
+afterEach(()=>{cleanup();vi.restoreAllMocks()})
+const doc={id:'rev-1',source_id:'source-1',number:1,origin:'asr',source_revision_id:'source-rev',segments:[
+  {id:'a',start_ms:100,end_ms:1000,text:'第一句相机',timing_source:'provider_word',words:[],provenance:{}},
+  {id:'b',start_ms:2100,end_ms:4000,text:'第二句包装',timing_source:'chunk',words:[],provenance:{}}]}
+
+it('shows time provenance and seeks to the exact matching sentence after literal search',async()=>{
+  vi.spyOn(http,'api').mockResolvedValue({revision_id:doc.id,items:[doc.segments[1]]})
+  const seek=vi.fn()
+  render(<TranscriptPanel sourceId="source-1" document={doc} activeMs={0} selectedIds={[]} onSelection={()=>{}} onSeek={seek} onSaved={()=>{}}/>)
+  expect(screen.getByText('词级时间')).toBeTruthy();expect(screen.getByText('音频块范围')).toBeTruthy()
+  fireEvent.change(screen.getByLabelText('搜索台词'),{target:{value:'包装'}})
+  await waitFor(()=>expect(http.api).toHaveBeenCalled())
+  fireEvent.click(screen.getByRole('button',{name:'定位台词 第二句包装'}))
+  expect(seek).toHaveBeenCalledWith(2100)
+})
+
+it('renders a real empty state instead of sample transcript text',()=>{
+  render(<TranscriptPanel sourceId="empty" document={null} activeMs={0} selectedIds={[]} onSelection={()=>{}} onSeek={()=>{}} onSaved={()=>{}}/>)
+  expect(screen.getByText('还没有转写')).toBeTruthy()
+  expect(screen.queryByText('第一句相机')).toBeNull()
+})

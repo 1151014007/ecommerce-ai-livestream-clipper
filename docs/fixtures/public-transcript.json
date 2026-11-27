@@ -1,0 +1,444 @@
+{
+  "source": "https://commons.wikimedia.org/wiki/File:SJ4000_unboxing.webm",
+  "license": "CC BY 3.0",
+  "author": "Devidutta sahoo",
+  "original_interval_ms": [
+    15000,
+    90000
+  ],
+  "segments": [
+    {
+      "id": "cba71053ca76386be70db236",
+      "start_ms": 13100,
+      "end_ms": 14940,
+      "text": "jadi kunci.",
+      "timing_source": "provider_word",
+      "words": [
+        {
+          "text": "jadi",
+          "end_ms": 13540,
+          "start_ms": 13100
+        },
+        {
+          "text": " kunci. ",
+          "end_ms": 14940,
+          "start_ms": 13540
+        }
+      ]
+    },
+    {
+      "id": "12cbc686f49dcdd569052734",
+      "start_ms": 16180,
+      "end_ms": 16590,
+      "text": "Oh.",
+      "timing_source": "provider_word",
+      "words": [
+        {
+          "text": "Oh. ",
+          "end_ms": 16590,
+          "start_ms": 16180
+        }
+      ]
+    },
+    {
+      "id": "c719c7e565ed749a2b20b2c3",
+      "start_ms": 19160,
+      "end_ms": 20120,
+      "text": "This is the box.",
+      "timing_source": "provider_word",
+      "words": [
+        {
+          "text": "This",
+          "end_ms": 19360,
+          "start_ms": 19160
+        },
+        {
+          "text": " is",
+          "end_ms": 19520,
+          "start_ms": 19360
+        },
+        {
+          "text": " the",
+          "end_ms": 19680,
+          "start_ms": 19520
+        },
+        {
+          "text": " box.",
+          "end_ms": 20120,
+          "start_ms": 19680
+        }
+      ]
+    },
+    {
+      "id": "610b8c60ae7f1950eed8970c",
+      "start_ms": 20360,
+      "end_ms": 22430,
+      "text": "It is in different upright.",
+      "timing_source": "provider_word",
+      "words": [
+        {
+          "text": " It",
+          "end_ms": 20480,
+          "start_ms": 20360
+        },
+        {
+          "text": " is",
+          "end_ms": 20640,
+          "start_ms": 20480
+        },
+        {
+          "text": " in",
+          "end_ms": 20760,
+          "start_ms": 20640
+        },
+        {
+          "text": " different",
+          "end_ms": 21480,
+          "start_ms": 20760
+        },
+        {
+          "text": " upright. ",
+          "end_ms": 22430,
+          "start_ms": 21480
+        }
+      ]
+    },
+    {
+      "id": "35c44dc2bfc521133911efab",
+      "start_ms": 25970,
+      "end_ms": 28220,
+      "text": "The key is in this box.",
+      "timing_source": "provider_word",
+      "words": [
+        {
+          "text": "The",
+          "end_ms": 26210,
+          "start_ms": 25970
+        },
+        {
+          "text": " key",
+          "end_ms": 26570,
+          "start_ms": 26210
+        },
+        {
+          "text": " is",
+          "end_ms": 26650,
+          "start_ms": 26570
+        },
+        {
+          "text": " in",
+          "end_ms": 26770,
+          "start_ms": 26650
+        },
+        {
+          "text": " this",
+          "end_ms": 26890,
+          "start_ms": 26770
+        },
+        {
+          "text": " box. ",
+          "end_ms": 28220,
+          "start_ms": 26890
+        }
+      ]
+    },
+    {
+      "id": "aa23fd31e5c9d6b8c06d9951",
+      "start_ms": 31610,
+      "end_ms": 33690,
+      "text": "So here it is.",
+      "timing_source": "provider_word",
+      "words": [
+        {
+          "text": "So",
+          "end_ms": 31890,
+          "start_ms": 31610
+        },
+        {
+          "text": " here",
+          "end_ms": 32050,
+          "start_ms": 31890
+        },
+        {
+          "text": " it",
+          "end_ms": 32210,
+          "start_ms": 32050
+        },
+        {
+          "text": " is. ",
+          "end_ms": 33690,
+          "start_ms": 32210
+        }
+      ]
+    },
+    {
+      "id": "783216a05d26c8a0f9f34a34",
+      "start_ms": 38750,
+      "end_ms": 41350,
+      "text": "Let me open it up.",
+      "timing_source": "provider_word",
+      "words": [
+        {
+          "text": "Let",
+          "end_ms": 39070,
+          "start_ms": 38750
+        },
+        {
+          "text": " me",
+          "end_ms": 39230,
+          "start_ms": 39070
+        },
+        {
+          "text": " ",
+          "end_ms": 39390,
+          "start_ms": 39230
+        },
+        {
+          "text": "open",
+          "end_ms": 39481,
+          "start_ms": 39390
+        },
+        {
+          "text": " it",
+          "end_ms": 39550,
+          "start_ms": 39481
+        },
+        {
+          "text": " up. ",
+          "end_ms": 41350,
+          "start_ms": 39550
+        }
+      ]
+    },
+    {
+      "id": "640eba5bb33b7095b051f48d",
+      "start_ms": 51180,
+      "end_ms": 54560,
+      "text": "Here we have the camera.",
+      "timing_source": "provider_word",
+      "words": [
+        {
+          "text": "Here",
+          "end_ms": 51420,
+          "start_ms": 51180
+        },
+        {
+          "text": " ",
+          "end_ms": 51580,
+          "start_ms": 51420
+        },
+        {
+          "text": "we",
+          "end_ms": 51637,
+          "start_ms": 51580
+        },
+        {
+          "text": " have",
+          "end_ms": 51780,
+          "start_ms": 51637
+        },
+        {
+          "text": " the",
+          "end_ms": 52020,
+          "start_ms": 51780
+        },
+        {
+          "text": " camera. ",
+          "end_ms": 54560,
+          "start_ms": 52020
+        }
+      ]
+    },
+    {
+      "id": "06f324d0a429aac1e23512c3",
+      "start_ms": 58700,
+      "end_ms": 60000,
+      "text": "And I think it is original.",
+      "timing_source": "provider_word",
+      "words": [
+        {
+          "text": "And",
+          "end_ms": 58860,
+          "start_ms": 58700
+        },
+        {
+          "text": " ",
+          "end_ms": 59060,
+          "start_ms": 58860
+        },
+        {
+          "text": "I",
+          "end_ms": 59082,
+          "start_ms": 59060
+        },
+        {
+          "text": " think",
+          "end_ms": 59220,
+          "start_ms": 59082
+        },
+        {
+          "text": " it",
+          "end_ms": 59380,
+          "start_ms": 59220
+        },
+        {
+          "text": " is",
+          "end_ms": 59820,
+          "start_ms": 59380
+        },
+        {
+          "text": " original. ",
+          "end_ms": 60000,
+          "start_ms": 59820
+        }
+      ]
+    },
+    {
+      "id": "93f4154cf7221ec20e64fda0",
+      "start_ms": 61980,
+      "end_ms": 64540,
+      "text": "many concerns actually there are a lot of things",
+      "timing_source": "provider_word",
+      "words": [
+        {
+          "text": " many",
+          "end_ms": 62420,
+          "start_ms": 61980
+        },
+        {
+          "text": " concerns",
+          "end_ms": 62860,
+          "start_ms": 62420
+        },
+        {
+          "text": " actually",
+          "end_ms": 63300,
+          "start_ms": 62860
+        },
+        {
+          "text": " there",
+          "end_ms": 63460,
+          "start_ms": 63300
+        },
+        {
+          "text": " are",
+          "end_ms": 63660,
+          "start_ms": 63460
+        },
+        {
+          "text": " ",
+          "end_ms": 63820,
+          "start_ms": 63660
+        },
+        {
+          "text": "a",
+          "end_ms": 63868,
+          "start_ms": 63820
+        },
+        {
+          "text": " lot",
+          "end_ms": 64060,
+          "start_ms": 63868
+        },
+        {
+          "text": " of",
+          "end_ms": 64260,
+          "start_ms": 64060
+        },
+        {
+          "text": " things",
+          "end_ms": 64540,
+          "start_ms": 64260
+        }
+      ]
+    },
+    {
+      "id": "7cffa56627eae82f1da39f98",
+      "start_ms": 64540,
+      "end_ms": 67020,
+      "text": "in the market i don t know how to switch this",
+      "timing_source": "provider_word",
+      "words": [
+        {
+          "text": " in",
+          "end_ms": 64620,
+          "start_ms": 64540
+        },
+        {
+          "text": " the",
+          "end_ms": 64740,
+          "start_ms": 64620
+        },
+        {
+          "text": " market",
+          "end_ms": 65220,
+          "start_ms": 64740
+        },
+        {
+          "text": " ",
+          "end_ms": 65380,
+          "start_ms": 65220
+        },
+        {
+          "text": "i",
+          "end_ms": 65388,
+          "start_ms": 65380
+        },
+        {
+          "text": " don",
+          "end_ms": 65420,
+          "start_ms": 65388
+        },
+        {
+          "text": " ",
+          "end_ms": 65540,
+          "start_ms": 65420
+        },
+        {
+          "text": "t",
+          "end_ms": 65580,
+          "start_ms": 65540
+        },
+        {
+          "text": " know",
+          "end_ms": 65780,
+          "start_ms": 65580
+        },
+        {
+          "text": " how",
+          "end_ms": 65980,
+          "start_ms": 65780
+        },
+        {
+          "text": " to",
+          "end_ms": 66260,
+          "start_ms": 65980
+        },
+        {
+          "text": " switch",
+          "end_ms": 66740,
+          "start_ms": 66260
+        },
+        {
+          "text": " this",
+          "end_ms": 67020,
+          "start_ms": 66740
+        }
+      ]
+    },
+    {
+      "id": "db2045ee178bec662d31b01e",
+      "start_ms": 67020,
+      "end_ms": 68820,
+      "text": "on.",
+      "timing_source": "provider_word",
+      "words": [
+        {
+          "text": " on. ",
+          "end_ms": 68820,
+          "start_ms": 67020
+        }
+      ]
+    }
+  ]
+}

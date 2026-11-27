@@ -1,0 +1,8 @@
+export type Segment={id:string;start_ms:number;end_ms:number;text:string;timing_source:string;words:{start_ms:number;end_ms:number;text:string}[];provenance:Record<string,unknown>}
+export type Transcript={id:string;source_id:string;source_revision_id:string;number:number;origin:string;segments:Segment[]}
+export type Candidate={id:string;title:string;reason:string;start_ms:number;end_ms:number;segment_ids:string[];product_id:string|null;category:string;review_flags:string[];rank_score:number;evidence_quotes:{segment_id:string;quote:string}[];origin?:string}
+export type AnalysisRun={id:string;source_id:string;state:string;transcript_revision_id:string;total_batches:number;completed_batches:number;failed_batches:number;candidates:Candidate[];products_changed?:boolean;transcript_changed?:boolean;generation_state?:string}
+export type Proposal={proposal_id:string;title:string;segment_ids:string[];reason:string;category:string;product_id:string|null;validation_error:string|null;revision:number;decision:string|null;review_reason?:string;reviewed_title?:string}
+export type Product={id:string;source_id:string;sku:string;name:string;keywords:string[];confirmed:boolean;archived:boolean;version:number;segment_ids:string[];transcript_revision_id:string|null}
+export function clock(ms:number){const n=Math.max(0,ms),h=Math.floor(n/3600000),m=Math.floor(n/60000)%60,s=Math.floor(n/1000)%60;return `${h?String(h).padStart(2,'0')+':':''}${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}.${String(Math.floor(n%1000)).padStart(3,'0')}`}
+export const timingLabels:Record<string,string>={provider_word:'词级时间',provider_segment:'句级时间',chunk:'音频块范围',manual:'人工校对'}

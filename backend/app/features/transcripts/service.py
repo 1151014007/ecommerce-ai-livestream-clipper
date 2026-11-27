@@ -165,15 +165,33 @@ class TranscriptService(SourceService):
             return public_revision(row)
 
     async def manual(self, actor, source_id, body):
-        segments = [
-            {
-                **s.model_dump(),
-                "timing_source": "manual",
-                "words": [],
-                "provenance": {"edited_by": str(actor.user_id)},
-            }
-            for s in body.segments
-        ]
+        from copy import deepcopy
+
+        previous = (
+            await self.get(actor, source_id, body.expected_revision_id) if body.expected_revision_id else None
+        )
+        existing = {s["id"]: s for s in previous["segments"]} if previous else {}
+        segments = []
+        for segment in body.segments:
+            value = segment.model_dump()
+            old = existing.get(segment.id)
+            if old and all(old[k] == value[k] for k in ["start_ms", "end_ms", "text"]):
+                segments.append(deepcopy(old))
+            else:
+                segments.append(
+                    {
+                        **value,
+                        "timing_source": "manual",
+                        "words": [],
+                        "provenance": {
+                            "edited_by": str(actor.user_id),
+                            "previous_revision_id": str(body.expected_revision_id)
+                            if body.expected_revision_id
+                            else None,
+                            "previous_segment_id": segment.id if old else None,
+                        },
+                    }
+                )
         return await self.save(actor, source_id, body.expected_revision_id, segments, "manual")
 
     async def search(self, actor, source_id, q):

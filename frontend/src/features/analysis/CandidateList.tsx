@@ -1,0 +1,22 @@
+import { useState } from 'react'
+import { Check,ChevronDown,LocateFixed,X } from 'lucide-react'
+import type { AnalysisRun,Candidate,Proposal } from '../transcripts/types'
+import { clock } from '../transcripts/types'
+const categories:Record<string,string>={unboxing:'开箱',product_intro:'商品介绍',selling_point:'卖点',demonstration:'使用展示',faq:'答疑',offer:'活动口播',cta:'行动引导'}
+const errors:Record<string,string>={unsupported_title:'标题需改为原话摘录',unsupported_product:'商品关联缺少直接证据',candidate_reference:'台词引用需要核对',candidate_gap:'台词区间不连续',candidate_schema:'建议结构需要修正'}
+type Review={proposal_id:string;expected_revision:number;decision:'accept'|'reject';title?:string;product_id?:string|null;reason?:string}
+export default function CandidateList({run,currentRevisionId,proposals,onSeek,onReview,onCreate}:{run:AnalysisRun|null;currentRevisionId:string|null;proposals:Proposal[];onSeek:(ms:number,ids?:string[])=>void;onReview:(review:Review)=>Promise<void>|void;onCreate?:(candidate:Candidate)=>void}){
+  const [expanded,setExpanded]=useState(false),[busy,setBusy]=useState<string|null>(null),[error,setError]=useState(''),[titles,setTitles]=useState<Record<string,string>>({})
+  const stale=!!run&&run.transcript_revision_id!==currentRevisionId
+  async function review(proposal:Proposal,decision:'accept'|'reject'){
+    setBusy(proposal.proposal_id);setError('')
+    try{await onReview({proposal_id:proposal.proposal_id,expected_revision:proposal.revision,decision,
+      ...(decision==='accept'?{title:titles[proposal.proposal_id]??proposal.reviewed_title??proposal.title,product_id:null}:{reason:'经人工查看，本条暂不采用'})})}
+    catch(e){setError((e as Error).message)}finally{setBusy(null)}
+  }
+  return <aside className="candidate-panel"><header className="panel-heading"><h2>候选切片</h2><span>{run?`${run.candidates.length} 条`:'未分析'}</span></header>{stale&&<div className="context-notice">候选引用旧版转写，请复核后使用</div>}
+    <div className="candidate-scroll">{!run?<div className="panel-empty"><h3>从原话中寻找片段</h3><p>转写完成后检查分析请求，确认后生成建议。</p></div>:!run.candidates.length?<div className="panel-empty"><h3>还没有可用候选</h3><p>{proposals.length?'可以在下方复核原建议，修正后保留。':'未找到符合条件的内容，也可以在台词中手动选区。'}</p></div>:run.candidates.map(candidate=><article className="candidate-item" key={candidate.id}><div className="candidate-kicker"><span>{categories[candidate.category]||'片段'}</span><span>{((candidate.end_ms-candidate.start_ms)/1000).toFixed(1)}s</span></div><h3>{candidate.title}</h3><p>{candidate.reason}</p><div className="candidate-flags">{candidate.review_flags.includes('product_confirmation_needed')&&<span>商品待确认</span>}{candidate.review_flags.includes('historical_offer_unconfirmed')&&<span>历史优惠需确认</span>}{candidate.origin==='operator_review'&&<span className="reviewed-tag">人工已复核</span>}</div><div className="candidate-evidence"><span>{candidate.segment_ids.length} 句原话</span><span>{clock(candidate.start_ms)}</span></div><div className="candidate-actions"><button className="button" onClick={()=>onSeek(candidate.start_ms,candidate.segment_ids)}><LocateFixed size={12}/>定位台词</button>{onCreate&&<button className="button primary" disabled={stale||run.state==='running'} onClick={()=>onCreate(candidate)}>创建切片</button>}</div></article>)}
+    {!!proposals.length&&<section className="proposal-section"><button className="proposal-toggle" onClick={()=>setExpanded(v=>!v)}><span>原建议与人工复核 · {proposals.length}</span><ChevronDown size={13} className={expanded?'rotated':''}/></button>{expanded&&proposals.map(proposal=><div className="proposal-item" key={proposal.proposal_id}><div className="proposal-status"><span>{proposal.decision==='accept'?'已保留':proposal.decision==='reject'?'已驳回':'待复核'}</span>{proposal.validation_error&&<span>{errors[proposal.validation_error]||'未通过证据校验'}</span>}</div><label>摘录标题<input aria-label={'复核标题 '+proposal.proposal_id} value={titles[proposal.proposal_id]??proposal.reviewed_title??proposal.title} maxLength={60} onChange={e=>setTitles({...titles,[proposal.proposal_id]:e.target.value})}/></label><p>{proposal.review_reason||proposal.reason}</p><div className="candidate-actions"><button className="button" disabled={!!busy||stale} onClick={()=>review(proposal,'reject')}><X size={12}/>驳回</button><button className="button" disabled={!!busy||stale} onClick={()=>review(proposal,'accept')}><Check size={12}/>确认保留</button></div></div>)}</section>}
+    {error&&<p className="error-message panel-error" role="alert">{error}</p>}</div>
+  </aside>
+}

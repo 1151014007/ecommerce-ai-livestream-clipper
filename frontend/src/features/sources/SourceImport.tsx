@@ -30,8 +30,11 @@ export default function SourceImport({onImported,onClose}:{onImported:(s:Source)
       pending.current ??= await post<Source>('/sources',{name:name.trim(),mode:'uploaded',filename:file.name,
         rights:{status:rights?'self_owned':'review_needed'}},{signal:run.signal})
       setStatus('校验文件指纹…')
-      const item=await uploadFile(pending.current,file,run.signal,n=>setStatus(n===1?'正在校验媒体…':`上传 ${Math.round(n*100)}%`))
-      onImported(item)
+      const item=pending.current.revision_id?pending.current:await uploadFile(pending.current,file,run.signal,n=>setStatus(n===1?'正在校验媒体…':`上传 ${Math.round(n*100)}%`))
+      pending.current=item
+      binding.current ??= await prepareLocal(file,run.signal,setStatus,undefined,item)
+      const ready=await importLocal(binding.current,name.trim(),rights,run.signal,setStatus,item=>{pending.current=item},item)
+      onImported(ready)
     } catch(e) { if(!run.signal.aborted) setError(e instanceof Error?e.message:'上传未完成，可重新尝试') }
     finally {setBusy(false);setStatus('')}
   }

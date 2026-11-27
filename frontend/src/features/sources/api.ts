@@ -3,7 +3,7 @@ import { createSHA256 } from 'hash-wasm'
 
 export type Source = {id:string; name:string; filename:string; mode:'local'|'uploaded'; revision:number;
   revision_id:string|null; duration_ms:number|null; size_bytes:number|null; sha256:string|null;
-  verification:'pending'|'client_reported'|'server_decoded'; metadata:{width?:number;height?:number;browser_playable?:boolean};
+  verification:'pending'|'client_reported'|'server_decoded'; metadata:{width?:number;height?:number;browser_playable?:boolean;audio_verified?:boolean;audio_chunks?:number;audio_bytes?:number};
   created_at:string; rights:{status:string}}
 export type Upload = {id:string;part_size:number;parts:number;received:{index:number;sha256:string}[]}
 

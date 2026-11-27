@@ -1,0 +1,12 @@
+{
+  "browser": "Microsoft Edge",
+  "source_sha256": "0ea2b1471db47fbd48f41d4dee8b82ff6afffd0483539379065a8189b7c30100",
+  "input_bytes": 15611008,
+  "duration_ms": 75000,
+  "uploaded_audio_bytes": 606248,
+  "audio_chunks": 2,
+  "video_upload": false,
+  "pause_resume": "passed",
+  "refresh_rebind": "passed",
+  "cloud_enabled": false
+}

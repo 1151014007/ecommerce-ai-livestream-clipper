@@ -12,15 +12,15 @@ class PrivateStore:
     def path(self, key: str) -> Path:
         result = (self.root / key).resolve()
         if not key or Path(key).is_absolute() or not result.is_relative_to(self.root) or result == self.root:
-            raise DomainError(422, 'invalid_storage_ref', '无效的文件引用')
+            raise DomainError(422, "invalid_storage_ref", "无效的文件引用")
         return result
 
     def write(self, key: str, data: bytes):
         target = self.path(key)
         target.parent.mkdir(parents=True, exist_ok=True)
-        temp = target.with_name(target.name + '.' + uuid4().hex + '.tmp')
+        temp = target.with_name(".tmp-" + uuid4().hex[:16])
         try:
-            with temp.open('xb') as file:
+            with temp.open("xb") as file:
                 file.write(data)
             os.replace(temp, target)
         finally:

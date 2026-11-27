@@ -11,6 +11,7 @@ from app.core.db import Database
 from app.features.identity.router import router as identity_router
 from app.features.sources.router import router as sources_router
 from app.jobs.router import router as jobs_router
+from app.features.sources.audio import router as audio_router
 
 
 def create_app(cfg=None, db=None):
@@ -61,6 +62,7 @@ def create_app(cfg=None, db=None):
     app.include_router(identity_router)
     app.include_router(sources_router)
     app.include_router(jobs_router)
+    app.include_router(audio_router)
     return app
 
 

@@ -12,7 +12,7 @@ from app.contracts import DomainError
 from app.features.sources.service import SourceService
 from app.jobs.models import BudgetDay, Job, JobEvent, JobStep, Quote, UsageCall
 
-TERMINAL = {"succeeded", "failed", "cancelled", "needs_check", "needs_local_file"}
+TERMINAL = {"succeeded", "failed", "cancelled", "needs_check", "needs_local_file", "partial_failed"}
 KINDS = {"transcribe", "analyze", "render", "copy", "cover", "package", "prepare_audio"}
 
 
@@ -250,7 +250,7 @@ class JobService:
                         step.state = "unknown"
                         call = await session.scalar(select(UsageCall).where(UsageCall.step_id == step.id))
                         call.state = "unknown"
-                    job.state, job.error_code = "needs_check", "provider_result_unknown"
+                    await self.mark_unknown_run(session, job, unknown)
                     await self.release_unsent(session, job)
                 else:
                     job.state = "queued"
@@ -309,16 +309,24 @@ class JobService:
         async with self.db.session() as session:
             row = await self.check_lease(session, lease)
             await self.release_unsent(session, row)
+            if state == "failed" and row.result.get("completed_batches", 0) > 0:
+                state = "partial_failed"
             row.state = "cancelled" if row.cancel_requested and state != "needs_check" else state
             if result is not None:
                 row.result = result
             row.error_code, row.lease_until = error_code, None
+            if row.result.get("analysis_run_id"):
+                from app.features.analysis.models import AnalysisRun
+
+                run = await session.get(AnalysisRun, UUID(row.result["analysis_run_id"]))
+                if run and run.job_id == row.id:
+                    run.state = row.state
             self.event(session, row, row.state)
 
     async def cancel(self, actor, job_id):
         async with self.db.session() as session:
             row = await self.owned(session, actor, job_id, lock=True)
-            if row.state in {"succeeded", "failed", "cancelled"}:
+            if row.state in {"succeeded", "failed", "cancelled", "partial_failed"}:
                 return public_job(row)
             row.cancel_requested = True
             if row.state == "queued":
@@ -330,6 +338,12 @@ class JobService:
     async def resume_checkpoints(self, actor, job_id):
         async with self.db.session() as session:
             row = await self.owned(session, actor, job_id, lock=True)
+            if row.result.get("analysis_run_id"):
+                from app.features.analysis.models import AnalysisRun
+
+                run = await session.get(AnalysisRun, UUID(row.result["analysis_run_id"]))
+                if run and run.state == "reviewed":
+                    raise DomainError(409, "stage_reviewed", "此分析已人工复核，请查看复核后的候选")
             steps = list(await session.scalars(select(JobStep).where(JobStep.job_id == row.id)))
             # Only completed responses can be reused; this cannot add paid calls.
             if (
@@ -410,6 +424,29 @@ class JobService:
             self.event(session, row, "provider_dispatched", {"step_key": key})
             return step.id, request_key, None
 
+    async def mark_unknown_run(self, session, job, steps):
+        job.state = "partial_failed" if job.result.get("completed_batches", 0) > 0 else "needs_check"
+        job.error_code = "provider_result_unknown"
+        if not job.result.get("analysis_run_id"):
+            return
+        from app.features.analysis.models import AnalysisRun, AnalysisBatch
+
+        run = await session.get(AnalysisRun, UUID(job.result["analysis_run_id"]))
+        if run is None or run.job_id != job.id:
+            raise DomainError(409, "checkpoint_missing", "分析阶段引用失效")
+        run.state = job.state
+        for step in steps:
+            sequence = int(step.step_key.split(":")[-1])
+            batch = await session.scalar(
+                select(AnalysisBatch).where(
+                    AnalysisBatch.run_id == run.id, AnalysisBatch.sequence == sequence
+                )
+            )
+            if batch.state not in {"failed", "needs_check"}:
+                run.failed_batches += 1
+            batch.state, batch.error_code = "needs_check", "provider_result_unknown"
+        job.result = {**job.result, "failed_batches": run.failed_batches}
+
     async def external_result(self, lease, step_id, response=None, unknown=False):
         async with self.db.session() as session:
             row = await self.check_lease(session, lease)
@@ -419,9 +456,10 @@ class JobService:
             call = await session.scalar(select(UsageCall).where(UsageCall.step_id == step.id))
             if unknown:
                 step.state, call.state = "unknown", "unknown"
-                row.state, row.error_code, row.lease_until = "needs_check", "provider_result_unknown", None
+                await self.mark_unknown_run(session, row, [step])
+                row.lease_until = None
                 await self.release_unsent(session, row)
-                self.event(session, row, "needs_check")
+                self.event(session, row, row.state)
             else:
                 if len(json.dumps(response).encode()) > 2 * 1024**2:
                     raise DomainError(422, "provider_response_large", "模型响应超过检查点限制")

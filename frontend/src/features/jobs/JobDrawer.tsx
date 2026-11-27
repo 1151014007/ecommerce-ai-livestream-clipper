@@ -4,7 +4,7 @@ import { api,post } from '../../lib/http'
 import { subscribeJob } from '../../lib/jobEvents'
 
 export type Job={id:string;source_id:string;kind:string;state:string;event_seq:number;error_code:string|null;cancel_requested:boolean}
-const states:Record<string,string>={queued:'等待处理',running:'处理中',succeeded:'已完成',failed:'处理失败',cancelled:'已取消',needs_check:'结果待核对',needs_local_file:'需要本机文件'}
+const states:Record<string,string>={queued:'等待处理',running:'处理中',succeeded:'已完成',failed:'处理失败',partial_failed:'部分完成，需核对',cancelled:'已取消',needs_check:'结果待核对',needs_local_file:'需要本机文件'}
 const kinds:Record<string,string>={transcribe:'语音转写',analyze:'讲解分析',render:'视频导出',copy:'发布文案',cover:'封面',package:'交付包',prepare_audio:'准备音频'}
 export default function JobDrawer({sourceId,onClose}:{sourceId?:string;onClose:()=>void}) {
   const [jobs,setJobs]=useState<Job[]>([]),[error,setError]=useState(''),[refresh,setRefresh]=useState(0)
@@ -12,7 +12,7 @@ export default function JobDrawer({sourceId,onClose}:{sourceId?:string;onClose:(
     api<{items:Job[]}>('/jobs'+(sourceId?'?source_id='+sourceId:''),{signal:controller.signal}).then(data=>{
       if(!active)return;setJobs(data.items);setError('')
       data.items.filter(j=>['queued','running'].includes(j.state)).forEach(job=>stops.push(subscribeJob(job.id,e=>{
-        if(active)setJobs(old=>old.map(j=>j.id===job.id?{...j,state:e.data.state,event_seq:e.seq}:j))
+        if(active){setError('');setJobs(old=>old.map(j=>j.id===job.id?{...j,state:e.data.state,event_seq:e.seq}:j))}
       },()=>{if(active)setError('连接暂时中断，正在重连。已提交的任务仍保存在工作区。')},job.event_seq)))
     }).catch(e=>{if(active)setError(e.message)})
     return()=>{active=false;controller.abort();stops.forEach(stop=>stop())}

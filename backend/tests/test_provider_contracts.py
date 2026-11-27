@@ -185,3 +185,21 @@ async def test_temporary_storage_deletes_only_objects_it_created(settings, tmp_p
     assert not deleted
     await store.remove(key)
     assert deleted == [key]
+
+
+async def test_text_uses_selected_model_and_bounded_output(settings):
+    from app.providers.aliyun.client import AliyunClient
+    from app.providers.aliyun.text import TextAnalyzer
+
+    requests = []
+
+    def respond(request):
+        body = json.loads(request.content)
+        requests.append(body)
+        assert str(request.url) == settings.dashscope_base_url + "/chat/completions"
+        return httpx.Response(200, json={"choices": [{"message": {"content": '{"candidates":[]}'}}]})
+
+    async with AliyunClient(settings, httpx.MockTransport(respond)) as client:
+        output = await TextAnalyzer(client).analyze([{"role": "user", "content": "原话"}], "bounded-text")
+    assert TextAnalyzer.document(output) == {"candidates": []}
+    assert requests[0]["model"] == settings.answer_model and requests[0]["max_tokens"] == 2000

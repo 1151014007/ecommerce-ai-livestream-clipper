@@ -1,0 +1,20 @@
+{
+  "generation_state": "failed",
+  "review_state": "reviewed",
+  "decisions": [
+    {
+      "proposal_id": "0:0",
+      "decision": "accept",
+      "reason": "保留模型选出的开箱区间；标题改为真实原话，商品归属留待确认。"
+    },
+    {
+      "proposal_id": "0:1",
+      "decision": "reject",
+      "reason": "I think it is original 是个人推测，不能作为商品正品证据。"
+    }
+  ],
+  "accepted_candidates": 1,
+  "all_case_model_submissions": 3,
+  "new_provider_submissions": 0,
+  "note": "人工修正并确认一条开箱候选，驳回一条真实性推测；不将原自动校验失败标为自动成功。"
+}

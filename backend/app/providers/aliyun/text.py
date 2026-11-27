@@ -13,7 +13,7 @@ class TextAnalyzer:
             {
                 "model": self.client.cfg.answer_model,
                 "messages": messages,
-                "max_tokens": 4000,
+                "max_tokens": 2000,
                 "enable_thinking": False,
                 "stream": False,
                 "response_format": {"type": "json_object"},

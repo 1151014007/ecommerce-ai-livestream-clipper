@@ -1,0 +1,52 @@
+{
+  "method": "PocketSphinx forced alignment of five dictionary-covered English words on decoded original audio",
+  "reference_kind": "offline_alignment_reference_not_human_ground_truth",
+  "words": [
+    {
+      "text": "Oh. ",
+      "provider_start_ms": 16180,
+      "provider_end_ms": 16590,
+      "offline_aligned_start_ms": 16210,
+      "offline_aligned_end_ms": 16430,
+      "start_difference_ms": 30,
+      "end_difference_ms": -160
+    },
+    {
+      "text": "This",
+      "provider_start_ms": 19160,
+      "provider_end_ms": 19360,
+      "offline_aligned_start_ms": 19040,
+      "offline_aligned_end_ms": 19300,
+      "start_difference_ms": -120,
+      "end_difference_ms": -60
+    },
+    {
+      "text": " is",
+      "provider_start_ms": 19360,
+      "provider_end_ms": 19520,
+      "offline_aligned_start_ms": 19300,
+      "offline_aligned_end_ms": 19450,
+      "start_difference_ms": -60,
+      "end_difference_ms": -70
+    },
+    {
+      "text": " the",
+      "provider_start_ms": 19520,
+      "provider_end_ms": 19680,
+      "offline_aligned_start_ms": 19450,
+      "offline_aligned_end_ms": 19580,
+      "start_difference_ms": -70,
+      "end_difference_ms": -100
+    },
+    {
+      "text": " box.",
+      "provider_start_ms": 19680,
+      "provider_end_ms": 20120,
+      "offline_aligned_start_ms": 19580,
+      "offline_aligned_end_ms": 20040,
+      "start_difference_ms": -100,
+      "end_difference_ms": -80
+    }
+  ],
+  "note": "对齐差异不等于真实误差，不据此修改原始供应商时间戳；支持人工修订。"
+}

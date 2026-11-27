@@ -143,6 +143,24 @@ class AudioService(SourceService):
             expected_start = 0
             target = self.cfg.asr_chunk_target_seconds * 1000
             for index, row in enumerate(rows):
+                if row.info.get("verification") != "server_decoded" or "decoded_duration_ms" not in row.info:
+                    path = self.store.path(row.storage_key)
+                    if not path.is_file() or path.stat().st_size > 8 * 1024**2:
+                        raise DomainError(409, "audio_missing", "已有音频块缺失或超过限制")
+                    data = await asyncio.to_thread(path.read_bytes)
+                    if hashlib.sha256(data).hexdigest() != row.sha256:
+                        raise DomainError(409, "audio_hash", "已有音频块指纹不一致")
+                    extension = path.suffix[1:]
+                    info = await probe(path, self.cfg, extension=extension, audio_only=True)
+                    decoded = await decode_audio_duration(path, self.cfg, extension)
+                    if abs(decoded - (row.media_end_ms - row.media_start_ms)) > 100:
+                        raise DomainError(422, "audio_duration", "已有音频实际时长与区间不一致")
+                    row.info = {
+                        **info,
+                        "decoded_duration_ms": decoded,
+                        "format": extension,
+                        "verification": "server_decoded",
+                    }
                 if row.media_start_ms != expected_start or (
                     index < len(rows) - 1 and row.media_end_ms - row.media_start_ms != target
                 ):

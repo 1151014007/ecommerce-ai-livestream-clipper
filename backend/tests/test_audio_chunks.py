@@ -84,3 +84,22 @@ async def test_audio_ownership_and_gap_rejected(authorized, settings):
     from uuid import uuid4
 
     assert (await put(authorized, uuid4(), 0, 0, 1000, wav(1000))).status_code == 404
+
+
+async def test_early_probe_chunk_is_decoded_before_manifest_is_sealed(authorized, db):
+    from uuid import UUID
+    from app.features.sources.models import AudioChunk
+
+    item = await source(authorized, mode="local", sha256="a" * 64, size_bytes=50, duration_ms=2000)
+    uploaded = await put(authorized, item["id"], 0, 0, 2000, wav(2000))
+    cid = UUID(uploaded.json()["id"])
+    async with db.session() as session:
+        row = await session.get(AudioChunk, cid)
+        row.info = {}
+    sealed = await authorized.post(
+        f"/api/v1/sources/{item['id']}/audio-complete", json={"expected_revision": 0, "last_sequence": 0}
+    )
+    assert sealed.status_code == 200, sealed.text
+    async with db.session() as session:
+        row = await session.get(AudioChunk, cid)
+        assert row.info["verification"] == "server_decoded" and row.info["decoded_duration_ms"] == 2000

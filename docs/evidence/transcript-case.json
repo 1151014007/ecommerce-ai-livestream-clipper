@@ -1,0 +1,14 @@
+{
+  "source_duration_ms": 75000,
+  "segments": 12,
+  "words": 65,
+  "timing_sources": [
+    "provider_word"
+  ],
+  "first_speech_ms": 13100,
+  "last_speech_ms": 68820,
+  "asr_submissions_total": 2,
+  "merge_new_submissions": 0,
+  "state": "succeeded",
+  "note": "原始供应商词时间可追溯；无人工逐词金标准，不声明词边界误差为零。"
+}

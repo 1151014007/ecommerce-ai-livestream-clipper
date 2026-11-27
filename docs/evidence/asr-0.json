@@ -1,0 +1,23 @@
+{
+  "profile": "token_plan",
+  "model": "qwen-audio-3.0-asr-flash",
+  "state": "succeeded",
+  "verification": "cloud_verified",
+  "timestamps_verified": true,
+  "total_submissions_in_slot": 1,
+  "source_sha256": "0ea2b1471db47fbd48f41d4dee8b82ff6afffd0483539379065a8189b7c30100",
+  "audio_sha256": "1396f137a50d9cad5bb22f3e338a594165b5326be45cb3dce8cc2dfff690af02",
+  "result": {
+    "spans": 41,
+    "chunk_id": "cb10a2cf-41bb-4e8c-8416-1b543e41a19a",
+    "timing_level": "provider_word",
+    "text_characters": 171,
+    "boundary_adjustments": 1
+  },
+  "fixed_case_bounds": {
+    "asr": 2,
+    "text": 1
+  },
+  "paid_post_retries": 0,
+  "credits_note": "内部预留，不代表供应商实际费用；未自动重发"
+}

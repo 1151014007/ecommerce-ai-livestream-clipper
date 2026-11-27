@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "id": "sj4000-unboxing-75s",
+      "media_type": "video",
+      "local_path": ".local/reference-media/sj4000-authorized-75s.mp4 (private verification input)",
+      "original_asset_url": "https://upload.wikimedia.org/wikipedia/commons/1/15/SJ4000_unboxing.webm",
+      "source_page": "https://commons.wikimedia.org/wiki/File:SJ4000_unboxing.webm",
+      "author": "Devidutta sahoo",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "attribution": "SJ4000 unboxing — Devidutta sahoo / Wikimedia Commons, CC BY 3.0. Trimmed 00:15–01:30, resized and transcoded.",
+      "changes": {
+        "trim_start_ms": 15000,
+        "trim_end_ms": 90000,
+        "resize": "1280x720",
+        "codec": "H.264/AAC"
+      },
+      "review_status": "per-file CC BY 3.0 verified against Commons record; external license reviewed by YouTubeReviewBot 2020-02-13; trademark/person/third-party audio review remains contextual",
+      "sha256": "0ea2b1471db47fbd48f41d4dee8b82ff6afffd0483539379065a8189b7c30100",
+      "bytes": 15611008,
+      "width": 1280,
+      "height": 720,
+      "duration_ms": 75000
+    }
+  ],
+  "rejected_or_unresolved": [
+    {
+      "id": "xiaomi-unboxing",
+      "reason": "License confirmed; offline speech hypothesis not reliable enough to select for ASR case."
+    },
+    {
+      "id": "canadian-steamdeck",
+      "reason": "Commons external-license review still pending; not downloaded."
+    }
+  ]
+}

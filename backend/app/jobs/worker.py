@@ -30,8 +30,8 @@ class Worker:
     def __init__(self, service, handlers, worker_id=None):
         self.service, self.handlers, self.worker_id = service, handlers, worker_id or uuid4().hex
 
-    async def run_once(self):
-        lease = await self.service.claim(self.worker_id)
+    async def run_once(self, job_id=None):
+        lease = await self.service.claim(self.worker_id, job_id=job_id)
         if not lease:
             return False
         async def pulse():

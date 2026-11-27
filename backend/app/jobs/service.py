@@ -153,7 +153,7 @@ class JobService:
             raise DomainError(409, 'lease_lost', '任务处理权已失效')
         return row
 
-    async def claim(self, worker_id):
+    async def claim(self, worker_id, job_id=None):
         async with self.db.session() as session:
             # A database-scoped transaction lock protects the global concurrency count;
             # ownership of each job still uses SKIP LOCKED and a fencing generation.
@@ -180,7 +180,10 @@ class JobService:
             running = list(await session.scalars(select(Job).where(Job.state == 'running', Job.lease_until > now)))
             cloud_running = sum(j.command['calls'] > 0 for j in running)
             local_running = sum(j.command['calls'] == 0 for j in running)
-            candidates = list(await session.scalars(select(Job).where(Job.state == 'queued').order_by(Job.created_at)
+            candidate_query = select(Job).where(Job.state == 'queued')
+            if job_id is not None:
+                candidate_query = candidate_query.where(Job.id == job_id)
+            candidates = list(await session.scalars(candidate_query.order_by(Job.created_at)
                                                     .limit(50).with_for_update(skip_locked=True)))
             for row in candidates:
                 if row.cancel_requested:
@@ -231,6 +234,19 @@ class JobService:
                 await self.release_unsent(session, row)
                 row.state = 'cancelled'
             self.event(session, row, 'cancel_requested')
+            return public_job(row)
+
+    async def resume_checkpoints(self, actor, job_id):
+        async with self.db.session() as session:
+            row = await self.owned(session, actor, job_id, lock=True)
+            steps = list(await session.scalars(select(JobStep).where(JobStep.job_id == row.id)))
+            # Only completed responses can be reused; this cannot add paid calls.
+            if (row.state != 'failed' or row.call_count != row.command['calls'] or
+                    len(steps) != row.call_count or any(s.state != 'succeeded' for s in steps)):
+                raise DomainError(409, 'checkpoint_resume_unavailable', '此任务不能仅通过已完成的检查点恢复')
+            row.state, row.error_code, row.worker_id, row.lease_until = 'queued', None, None, None
+            row.cancel_requested = False
+            self.event(session, row, 'checkpoint_resume')
             return public_job(row)
 
     async def usage(self, actor):

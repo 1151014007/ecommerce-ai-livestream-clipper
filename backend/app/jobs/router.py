@@ -49,6 +49,11 @@ async def usage(request: Request, actor: Owner):
     return await service(request).usage(actor)
 
 
+@router.post('/jobs/{job_id}/resume')
+async def resume(job_id: UUID, request: Request, actor: Owner):
+    return await service(request).resume_checkpoints(actor, job_id)
+
+
 @router.get('/jobs/{job_id}/events')
 async def events(job_id: UUID, request: Request, actor: Owner, after: int = Query(0, ge=0),
                  last_event_id: str = Header('0')):

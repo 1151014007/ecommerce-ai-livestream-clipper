@@ -1,6 +1,6 @@
 # Live clipper implementation
 
-- All16 approved tasks complete. Plan: docs/superpowers/plans/2026-11-27-实施计划书.md; design in docs/superpowers/specs. Durable state: docs/release-verification.md, docs/final-review.md, docs/evidence/release-tests.json. Do not recreate/redo completed tasks; the plan scratch ledger was retired after final review.
+- All16 approved tasks complete. Plan: docs/superpowers/plans/2026-11-27-实施计划书.md; design in docs/superpowers/specs. Durable state: docs/release-verification.md, docs/final-review.md, docs/evidence/release-tests.json. Do not recreate/redo completed tasks; the plan scratch ledger is retired after final review and retained ignored because tool policy rejected recursive cleanup.
 - Native sequential implementation, one final independent whole-branch review. No remote or publication until user gives this project repository.
 - Separate app/db/volumes; source archive and other apps are read-only. Cookie names clipper_session/clipper_csrf.
 - Keep Token Plan key/route selected by user; reuse private provider configuration without printing credentials. Cloud/bulk defaultoff, budget0. Real sample <=90s, <=2ASR+1text total; requests across retries/resumes share durable ledger.

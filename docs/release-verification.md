@@ -1,6 +1,6 @@
 # 发布验证记录
 
-验收日期：2026-11-28（北京时间）。这是面试展示用的独立 Web 应用，当前保留在本地分支；尚未设置该项目的 GitHub 远端，GitHub Actions 仅完成配置，未声称线上 CI 已运行。
+验收日期：2026-11-28（北京时间）。这是面试展示用的独立 Web 应用，发布目标为[独立GitHub仓库](https://github.com/1151014007/ecommerce-ai-livestream-clipper)。下表记录本地验收，线上CI状态以[GitHub Actions](https://github.com/1151014007/ecommerce-ai-livestream-clipper/actions/workflows/ci.yml)为准。
 
 ## 实际验证
 
@@ -17,7 +17,7 @@
 | 公开文件审查 | 检查Git候选文件和ZIP成员是否包含本机实际密钥；公开包逐文件哈希、路径、数量及视频解码有效 |
 | 截图 | 8张实际页面，统一1440×960；逐张查看，侧栏同高、真实帧加载、无账号密钥 |
 
-命令与环境见[运行说明](operations.md)、[Windows工具链](windows-toolchain.md)。测试使用显式_test数据库及随机schema，付费HTTP被阻断。上述本地结果不能替代尚未运行的 GitHub Actions 或公网部署验证。
+命令与环境见[运行说明](operations.md)、[Windows工具链](windows-toolchain.md)。测试使用显式_test数据库及随机schema，付费HTTP被阻断。上述本地结果与线上GitHub Actions分别记录，不代表应用已经部署到公网。
 
 [测试汇总](evidence/release-tests.json) · [Docker浏览器证据](evidence/docker-browser.json) · [备份恢复证据](evidence/backup-restore.json) · [截图记录](evidence/screenshots.json)
 
@@ -84,4 +84,4 @@ Linux的libass将通用sans-serif匹配到DejaVu，未自动选择已加载的�
 
 仅保留一项小问题：完成原片上传后仍保留分块字节，磁盘与备份体积可能接近原片的两倍。它不影响当前文件校验与重复完成的幂等性；自动回收暂未实现。
 
-Git工作区候选文件及ZIP检查通过，另对当时全部467个历史blob（含ZIP成员）检查本机实际私有值，未发现匹配。后续提交只包含已扫描的代码、文档和真实截图。GitHub远端仍未配置。
+Git工作区候选文件及ZIP检查通过，另对当时全部467个历史blob（含ZIP成员）检查本机实际私有值，未发现匹配。后续提交只包含已扫描的代码、文档和真实截图。发布目标为独立仓库，线上工作流状态以仓库Actions页面为准。

@@ -1,4 +1,6 @@
-# Ecommerce Livestream Clipper · Clip Studio
+# Ecommerce AI Livestream Clipper · Clip Studio
+
+[![Verify Clip Studio](https://github.com/1151014007/ecommerce-ai-livestream-clipper/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/1151014007/ecommerce-ai-livestream-clipper/actions/workflows/ci.yml)
 
 面向电商运营的直播录像切片工作台。从原话定位、SKU确认和片段复核，到字幕、画幅、真实帧封面与可追溯内容包，保留每一步的依据和版本。
 

@@ -1,0 +1,34 @@
+{
+  "date": "2026-11-28",
+  "windows_backend": {
+    "passed": 126,
+    "seconds": 182.95
+  },
+  "linux_backend": {
+    "passed": 126,
+    "seconds": 158.86
+  },
+  "frontend_unit": {
+    "passed": 55
+  },
+  "edge_workflows": {
+    "passed": 12,
+    "separately_run_docker_test_skipped_here": 1
+  },
+  "docker_edge": {
+    "passed": 1
+  },
+  "production_build": true,
+  "ruff": true,
+  "alembic_schema_matches": true,
+  "historical_blobs_scanned": 467,
+  "actual_private_value_matches": 0,
+  "fixed_review_findings": 10,
+  "deferred_minors": 1,
+  "new_model_calls": 0,
+  "limits": "75s real sample, bounded offline metadata tests; no 2GiB or six-hour real-load performance claim",
+  "public_files_scanned": 315,
+  "native_showcase_restart_range_and_package_hash": true,
+  "docker_restart_range_and_package_hash": true,
+  "snapshot_files_restored": 28
+}

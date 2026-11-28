@@ -1,11 +1,11 @@
 import asyncio
 import json
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Header, Query, Request
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.contracts import Actor, DomainError
 from app.dependencies.auth import get_actor
@@ -42,6 +42,23 @@ async def job(job_id: UUID, request: Request, actor: Owner):
 @router.post("/jobs/{job_id}/cancel")
 async def cancel(job_id: UUID, request: Request, actor: Owner):
     return await service(request).cancel(actor, job_id)
+
+
+class Reconciliation(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    decision: Literal["not_charged", "charged_no_result"]
+    note: str = Field(min_length=12, max_length=1000)
+    confirmed: Literal[True]
+
+
+@router.get("/jobs/{job_id}/calls")
+async def calls(job_id: UUID, request: Request, actor: Owner):
+    return await service(request).calls(actor, job_id)
+
+
+@router.post("/jobs/{job_id}/calls/{step_id}/reconcile")
+async def reconcile(job_id: UUID, step_id: UUID, body: Reconciliation, request: Request, actor: Owner):
+    return await service(request).reconcile(actor, job_id, step_id, body.decision, body.note)
 
 
 @router.get("/usage")

@@ -87,6 +87,14 @@ class JobService:
             }
         )
 
+    @staticmethod
+    def bulk_required(source, calls):
+        return bool(calls and (calls > 2 or (source.duration_ms or 0) > 90000))
+
+    def guard_bulk(self, source, calls):
+        if self.bulk_required(source, calls) and not self.cfg.cloud_bulk_enabled:
+            raise DomainError(409, "cloud_bulk_disabled", "超过90秒或2次请求属于批量云任务，请先开启批量调用")
+
     async def quote(self, actor, command: Command):
         if command.kind not in KINDS or not 0 <= command.calls <= 400:
             raise DomainError(422, "invalid_command", "任务类型或请求数量不正确")
@@ -108,6 +116,10 @@ class JobService:
                 "input_hash": row.input_hash,
                 "expires_at": row.expires_at.isoformat(),
                 "requests": command.calls,
+                "bulk_required": self.bulk_required(source, command.calls),
+                "bulk_enabled": self.cfg.cloud_bulk_enabled,
+                "small_sample_max_requests": 2,
+                "small_sample_max_duration_ms": 90000,
                 "reserved_credits": credit(command.calls * self.cfg.cloud_credit_reserve_per_call),
                 "credit_note": "内部调用预留额度，不代表供应商实际费用或硬性消费封顶",
                 "command": row.command,
@@ -160,6 +172,7 @@ class JobService:
             await validate_guards(session, actor, source, command.get("guards", {}), db=self.db, cfg=self.cfg)
             calls = command["calls"]
             reserve = self.cfg.cloud_credit_reserve_per_call * calls
+            self.guard_bulk(source, calls)
             if calls and not self.cfg.cloud_enabled:
                 raise DomainError(409, "cloud_disabled", "云模型调用尚未启用")
             if calls and (
@@ -335,6 +348,54 @@ class JobService:
             self.event(session, row, "cancel_requested")
             return public_job(row)
 
+    async def calls(self, actor, job_id):
+        async with self.db.session() as session:
+            job = await self.owned(session, actor, job_id)
+            rows = await session.execute(
+                select(JobStep, UsageCall).join(UsageCall, UsageCall.step_id == JobStep.id)
+                .where(JobStep.job_id == job.id).order_by(UsageCall.created_at)
+            )
+            return {"items": [{"step_id": str(step.id), "step_key": step.step_key,
+                               "request_key": step.request_key, "state": step.state,
+                               "reserved_credits": credit(call.held_credits)} for step, call in rows]}
+
+    async def reconcile(self, actor, job_id, step_id, decision, note):
+        if decision not in {"not_charged", "charged_no_result"} or not 12 <= len(note.strip()) <= 1000:
+            raise DomainError(422, "reconciliation_invalid", "需要明确的账单结论及至少12字核对依据")
+        target = "reconciled_free" if decision == "not_charged" else "reconciled_charged"
+        async with self.db.session() as session:
+            job = await self.owned(session, actor, job_id, lock=True)
+            step = await session.scalar(select(JobStep).where(JobStep.id == step_id, JobStep.job_id == job.id).with_for_update())
+            if step is None:
+                raise DomainError(404, "step_not_found", "调用记录不存在")
+            if step.state == target:
+                return public_job(job)
+            if step.state != "unknown" or job.state not in {"needs_check", "partial_failed"}:
+                raise DomainError(409, "reconciliation_conflict", "仅能核对尚未解决的未知调用，已确认结论不能修改")
+            call = await session.scalar(select(UsageCall).where(UsageCall.step_id == step.id).with_for_update())
+            day = await self.day(session, job.reserved_day)
+            day.held -= call.held_credits
+            if decision == "charged_no_result":
+                day.spent += call.held_credits
+            step.state = call.state = target
+            await session.flush()
+            remaining = await session.scalar(select(func.count()).select_from(JobStep).where(JobStep.job_id == job.id, JobStep.state == "unknown"))
+            if not remaining:
+                job.state = "partial_failed" if job.result.get("completed_batches", 0) else "failed"
+                job.error_code, job.lease_until = "provider_reconciled", None
+            if job.result.get("analysis_run_id"):
+                from app.features.analysis.models import AnalysisRun, AnalysisBatch
+                run = await session.get(AnalysisRun, UUID(job.result["analysis_run_id"]))
+                if run and run.job_id == job.id:
+                    run.state = job.state
+                    if step.step_key.startswith("analysis:"):
+                        batch = await session.scalar(select(AnalysisBatch).where(AnalysisBatch.run_id == run.id, AnalysisBatch.sequence == int(step.step_key.split(":")[-1])))
+                        if batch and batch.state == "needs_check":
+                            batch.state, batch.error_code = "failed", "provider_reconciled"
+            self.event(session, job, "usage_reconciled", {"step_id": str(step.id), "decision": decision,
+                       "note": note.strip(), "actor_id": str(actor.user_id), "reserved_credits": credit(call.held_credits)})
+            return public_job(job)
+
     async def resume_checkpoints(self, actor, job_id):
         async with self.db.session() as session:
             row = await self.owned(session, actor, job_id, lock=True)
@@ -398,6 +459,12 @@ class JobService:
                 if step.state == "succeeded":
                     return step.id, step.request_key, step.response
                 raise DomainError(409, "provider_result_unknown", "上次调用的结果未确认，禁止自动重发")
+            quote = await session.get(Quote, row.quote_id)
+            if quote.config_hash != self.config_hash():
+                raise DomainError(409, "worker_config_changed", "模型配置已改变，请重新检查并确认新任务")
+            from app.features.sources.models import Source
+
+            self.guard_bulk(await session.get(Source, row.source_id), row.command["calls"])
             if not self.cfg.cloud_enabled:
                 raise DomainError(409, "cloud_disabled", "云模型调用尚未启用")
             if row.call_count >= row.command["calls"]:

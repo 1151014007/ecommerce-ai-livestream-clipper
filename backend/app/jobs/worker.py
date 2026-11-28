@@ -64,10 +64,15 @@ class Worker:
                 result.result if isinstance(result, TaskResult) else result,
             )
         except DomainError as error:
-            if error.code not in {"lease_lost", "provider_result_unknown"}:
-                await self.service.finish(
-                    lease, "cancelled" if error.code == "cancelled" else "failed", error_code=error.code
-                )
+            if error.code != "lease_lost":
+                try:
+                    state = "needs_check" if error.code == "provider_result_unknown" else ("cancelled" if error.code == "cancelled" else "failed")
+                    await self.service.finish(lease, state, error_code=error.code)
+                except DomainError as finish_error:
+                    # Own dispatch may already have terminalized this lease. A
+                    # conflict inherited from another job still needs settling.
+                    if finish_error.code != "lease_lost":
+                        raise
         except Exception:
             await self.service.finish(lease, "failed", error_code="processing_failed")
         finally:

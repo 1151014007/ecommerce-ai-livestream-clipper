@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from sqlalchemy import select
 from app.contracts import DomainError
-from app.features.analysis.models import AnalysisRun
+from app.features.analysis.models import AnalysisRun, AnalysisBatch
 from app.features.analysis.schemas import Candidate
 from app.features.analysis.grounding import ground
 from app.features.analysis.deduplicate import deduplicate
@@ -35,17 +35,21 @@ class ReviewService(AnalysisService):
             job = await session.get(Job, run.job_id)
             source = await self.owned(session, actor, run.source_id)
             transcript = await session.get(TranscriptRevision, run.transcript_revision_id)
-            steps = list(
-                await session.scalars(
-                    select(JobStep).where(JobStep.job_id == job.id, JobStep.state == "succeeded")
-                )
-            )
+            batches = list(await session.scalars(select(AnalysisBatch).where(AnalysisBatch.run_id == run.id)))
+            references = [batch.checkpoint_step_id for batch in batches if batch.checkpoint_step_id]
+            steps = list(await session.scalars(select(JobStep).join(Job, Job.id == JobStep.job_id).where(
+                (JobStep.job_id == job.id) | JobStep.id.in_(references), JobStep.state == "succeeded",
+                Job.owner_id == actor.user_id, Job.source_id == run.source_id, Job.kind == "analyze")))
+            by_id = {step.id: step for step in steps}
+            consumed = []
+            for batch in batches:
+                step = by_id.get(batch.checkpoint_step_id) if batch.checkpoint_step_id else next(
+                    (step for step in steps if step.job_id == job.id and step.step_key == f"analysis:{batch.sequence}"), None)
+                if step:
+                    consumed.append((batch.sequence, step))
             reviews = job.result.get("candidate_reviews", {})
             result = []
-            for step in steps:
-                if not step.step_key.startswith("analysis:"):
-                    continue
-                seq = int(step.step_key.split(":")[-1])
+            for seq, step in consumed:
                 try:
                     values = TextAnalyzer.document(step.response).get("candidates", [])
                 except ProviderError:

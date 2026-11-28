@@ -28,7 +28,7 @@ class ASRHandler:
                 prior = await session.get(TranscriptRevision, UUID(job.result["transcript_revision_id"]))
                 if prior is None or prior.owner_id != actor.user_id or prior.source_id != source.id:
                     raise DomainError(409, "checkpoint_missing", "已发布转写引用失效")
-                return {"transcript_revision_id": str(prior.id), "segments": len(prior.segments)}
+                return {"transcript_revision_id": str(prior.id), "segments": len(prior.segments), "published_current": job.result.get("published_current", True)}
             head = await session.get(TranscriptHead, source.id)
             if (str(head.revision_id) if head else None) != command["payload"]["expected_revision_id"]:
                 raise DomainError(409, "transcript_changed", "人工转写已变更，停止此任务")
@@ -112,4 +112,4 @@ class ASRHandler:
             UUID(command["source_revision_id"]),
             lease=ctx.lease,
         )
-        return {"transcript_revision_id": revision["id"], "segments": len(segments)}
+        return {"transcript_revision_id": revision["id"], "segments": len(segments), "published_current": revision["published_current"]}

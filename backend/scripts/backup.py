@@ -33,6 +33,8 @@ def snapshot_manifest(folder, container, database):
         "container": container,
         "database": database,
         "files": files,
+        "media": {"included": (folder / "media").is_dir(),
+                  "file_count": sum(entry["path"].startswith("media/") for entry in files)},
         "consistency": "stop API and worker writes before taking DB and media snapshot",
     }
     (folder / "snapshot.json").write_text(json.dumps(manifest, indent=2), encoding="utf8")
@@ -47,6 +49,9 @@ def verify_snapshot(folder):
     manifest = json.loads(manifest_path.read_text(encoding="utf8"))
     if manifest.get("schema") != "clip-studio-backup/v1":
         raise ValueError("Unknown snapshot schema")
+    media = manifest.get("media", {})
+    if media.get("included") is not True or not (folder / "media").is_dir() or (folder / "media").is_symlink():
+        raise ValueError("Media directory evidence is missing from snapshot")
     names = set()
     for entry in manifest["files"]:
         name = entry["path"]
@@ -66,6 +71,8 @@ def verify_snapshot(folder):
             raise ValueError("Snapshot cannot include symlinks")
         if path.is_file() and path != manifest_path:
             actual.add(path.relative_to(folder).as_posix())
+    if media.get("file_count") != sum(name.startswith("media/") for name in names):
+        raise ValueError("Media directory evidence does not match files")
     if actual != names:
         raise ValueError("Snapshot includes unlisted or missing files")
     return manifest
@@ -98,7 +105,14 @@ def database_command(container, command, *, stdin=None, stdout=None):
 
 
 def create_snapshot(folder, container, media_root):
-    folder, media_root = Path(folder).resolve(), Path(media_root).resolve()
+    media_root = Path(media_root)
+    if media_root.is_symlink() or not media_root.is_dir():
+        raise ValueError("Media root must be an existing readable directory")
+    try:
+        list(media_root.iterdir())
+    except OSError:
+        raise ValueError("Media root must be an existing readable directory") from None
+    folder, media_root = Path(folder).resolve(), media_root.resolve()
     if folder.exists() or folder.is_relative_to(media_root):
         raise ValueError("Use a new snapshot directory outside the media directory")
     check_container(container)
@@ -130,10 +144,7 @@ def restore_snapshot(folder, container, database, media_destination):
             stdin=stream,
         )
     destination.parent.mkdir(parents=True, exist_ok=True)
-    if (folder / "media").is_dir():
-        shutil.copytree(folder / "media", destination)
-    else:
-        destination.mkdir()
+    shutil.copytree(folder / "media", destination)
     return {
         "database": database,
         "files_verified": len(manifest["files"]),

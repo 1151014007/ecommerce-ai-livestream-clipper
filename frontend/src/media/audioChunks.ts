@@ -36,7 +36,7 @@ export async function extractAudioChunks(binding:LocalSourceBinding,limits:Limit
   return withVideo(binding.file,signal,async(ffmpeg,path)=>streamAudioChunks(chunkWindows(binding.metadata.duration_ms,limits),async window=>{
     // Input seeking is relative to the media start; PTS is diagnostic only.
     const code=await ffmpeg.exec(['-ss',String(window.start_ms/1000),'-i',path,'-t',String((window.end_ms-window.start_ms)/1000),
-      '-vn','-ar','16000','-ac','1','-c:a','libmp3lame','-b:a','64k','-af','asetpts=PTS-STARTPTS','chunk.mp3'],120000,{signal})
+      '-vn','-ar','16000','-ac','1','-c:a','libmp3lame','-b:a','64k','-af','aresample=async=1:first_pts=0,apad,atrim=duration='+String((window.end_ms-window.start_ms)/1000)+',asetpts=PTS-STARTPTS','chunk.mp3'],120000,{signal})
     if(code)throw new Error('音频提取未完成，请检查视频或重新尝试')
     const bytes=await ffmpeg.readFile('chunk.mp3')
     await ffmpeg.deleteFile('chunk.mp3')

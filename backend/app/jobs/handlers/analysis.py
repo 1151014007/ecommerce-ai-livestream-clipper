@@ -5,7 +5,8 @@ from app.features.analysis.grounding import ground
 from app.features.analysis.schemas import Proposal
 from app.features.analysis.service import AnalysisService
 from app.features.transcripts.service import TranscriptService
-from app.jobs.models import Job
+from app.jobs.models import Job, JobStep
+from sqlalchemy import select
 from app.jobs.worker import TaskResult
 from app.providers.aliyun.client import AliyunClient, ProviderError
 from app.providers.aliyun.text import TextAnalyzer
@@ -32,7 +33,7 @@ class AnalysisHandler:
         for batch in command["payload"]["batches"]:
             if await ctx.service.heartbeat(ctx.lease):
                 raise DomainError(409, "cancelled", "任务已取消")
-            raw = await service.checkpoint(actor, source_id, batch)
+            raw, step_id = await service.checkpoint(actor, source_id, batch, with_reference=True)
             if raw is None:
 
                 async def send(key):
@@ -42,6 +43,9 @@ class AnalysisHandler:
                         return await TextAnalyzer(client).analyze(batch["messages"], key)
 
                 raw = await ctx.external(f"analysis:{batch['sequence']}", service.batch_hash(batch), send)
+                async with self.db.session() as session:
+                    step_id = await session.scalar(select(JobStep.id).where(JobStep.job_id == ctx.lease.job_id, JobStep.step_key == f"analysis:{batch['sequence']}"))
+            await service.record_checkpoint(actor, ctx.lease, UUID(run["id"]), batch["sequence"], step_id)
             try:
                 output = Proposal.model_validate(TextAnalyzer.document(raw))
                 candidates = []

@@ -29,6 +29,7 @@ class AnalysisBatch(Base):
     run_id: Mapped[UUID] = mapped_column(ForeignKey("clipper.analysis_runs.id"), index=True)
     sequence: Mapped[int]
     input_hash: Mapped[str] = mapped_column(String(64))
+    checkpoint_step_id: Mapped[UUID | None] = mapped_column(ForeignKey("clipper.job_steps.id"), nullable=True)
     state: Mapped[str] = mapped_column(String(40), default="pending")
     candidates: Mapped[list] = mapped_column(JSONB, default=list)
     error_code: Mapped[str | None] = mapped_column(String(80), nullable=True)

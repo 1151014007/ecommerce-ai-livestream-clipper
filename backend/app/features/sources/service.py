@@ -121,6 +121,9 @@ class SourceService:
             item = await self.owned(session, actor, source_id, lock=True)
             if item.mode != "uploaded" or item.revision != body.expected_revision or item.revision_id:
                 raise DomainError(409, "source_changed", "直播记录已变更，请刷新")
+            if item.sha256 and (item.sha256 != body.sha256 or item.size_bytes != body.size_bytes):
+                raise DomainError(409, "hash_conflict", "请重新选择此上传会话的原文件")
+            item.sha256, item.size_bytes = body.sha256, body.size_bytes
             # Reopening the same file resumes its original session.
             up = await session.scalar(
                 select(Upload)

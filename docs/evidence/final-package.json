@@ -10,33 +10,33 @@
       "verification": "server_decoded",
       "files": [
         {
-          "path": "clip-a8c083b6-4517-455a-8165-4f3ec16cf999/cover.png",
+          "path": "clip-b5bfa1d8-ced8-4ba6-b1ec-a1baf104ed98/cover.png",
           "sha256": "d7613b0ce3b1d8b632f3d4318dfceeac21deebd78661793f590fa4738d5fbe57",
           "size_bytes": 96113
         },
         {
-          "path": "clip-a8c083b6-4517-455a-8165-4f3ec16cf999/subtitles.srt",
+          "path": "clip-b5bfa1d8-ced8-4ba6-b1ec-a1baf104ed98/subtitles.srt",
           "sha256": "31d618d9ad3bd576efdfb3614bd5fc37232ab05b6525e7e0952030350a25dca6",
           "size_bytes": 116
         },
         {
-          "path": "clip-a8c083b6-4517-455a-8165-4f3ec16cf999/subtitles.vtt",
+          "path": "clip-b5bfa1d8-ced8-4ba6-b1ec-a1baf104ed98/subtitles.vtt",
           "sha256": "114af2d5e91f6ce2e865f2b07bb2bde93e25ca01ed86390f9f167dc33b15fd65",
           "size_bytes": 120
         },
         {
-          "path": "clip-a8c083b6-4517-455a-8165-4f3ec16cf999/video.mp4",
-          "sha256": "36e1f5b534fd209a6c9113c0c358c861968c6009aeba5dd730f8b739a99a60bc",
-          "size_bytes": 1233151
+          "path": "clip-b5bfa1d8-ced8-4ba6-b1ec-a1baf104ed98/video.mp4",
+          "sha256": "ec3ad36abc17f7b20d51544de9370f146255aa906485d7c3bd7d8629d3272e38",
+          "size_bytes": 1232885
         },
         {
-          "path": "clip-a8c083b6-4517-455a-8165-4f3ec16cf999/copy.md",
+          "path": "clip-b5bfa1d8-ced8-4ba6-b1ec-a1baf104ed98/copy.md",
           "sha256": "cb948b440b8692b434d18cc3d86a7d18046ca3d3bfc524efcfc60d726483ac6b",
           "size_bytes": 330
         },
         {
-          "path": "clip-a8c083b6-4517-455a-8165-4f3ec16cf999/edit.json",
-          "sha256": "b743443498bfa086fc162d0bb6614658cb2a6102fd304f53abe88f814393f4a6",
+          "path": "clip-b5bfa1d8-ced8-4ba6-b1ec-a1baf104ed98/edit.json",
+          "sha256": "f5c5467ae9d6fd07ab3d6d164634e331f5add413a7d7d259cf60eadbe94b3e9c",
           "size_bytes": 1194
         }
       ]
@@ -50,40 +50,40 @@
       "verification": "server_decoded",
       "files": [
         {
-          "path": "clip-3b4d2858-5f8c-4755-ad14-2808222d6720/cover.png",
+          "path": "clip-875f6514-4ce3-4775-b926-62a707a3b990/cover.png",
           "sha256": "dc55a9ae6c611396f775a98319ffc3e4f43128ec09ebe8a595719b7c7c835477",
           "size_bytes": 136033
         },
         {
-          "path": "clip-3b4d2858-5f8c-4755-ad14-2808222d6720/subtitles.srt",
+          "path": "clip-875f6514-4ce3-4775-b926-62a707a3b990/subtitles.srt",
           "sha256": "00020aff931a6f330c259fadfdf5e5aae310180f1be510c67a93d15cbc6f8bbc",
           "size_bytes": 117
         },
         {
-          "path": "clip-3b4d2858-5f8c-4755-ad14-2808222d6720/subtitles.vtt",
+          "path": "clip-875f6514-4ce3-4775-b926-62a707a3b990/subtitles.vtt",
           "sha256": "ed20c7bc222db9577417fd0394d604eff6d317d353299a3f15f579d471a0a4e1",
           "size_bytes": 121
         },
         {
-          "path": "clip-3b4d2858-5f8c-4755-ad14-2808222d6720/video.mp4",
-          "sha256": "2ffc5ce44745330e6530dbabfb5d315e49f0830777870c51589f58b27b251fe0",
-          "size_bytes": 716179
+          "path": "clip-875f6514-4ce3-4775-b926-62a707a3b990/video.mp4",
+          "sha256": "79fddfe2accb65e689ea418be030cacd0b8e2fa94ab6aadbbfca47c577facb1c",
+          "size_bytes": 715741
         },
         {
-          "path": "clip-3b4d2858-5f8c-4755-ad14-2808222d6720/copy.md",
+          "path": "clip-875f6514-4ce3-4775-b926-62a707a3b990/copy.md",
           "sha256": "60b881d1e3274d145d26e40637f9cb4c4923b484ccf9648a1580f12951c224ef",
           "size_bytes": 327
         },
         {
-          "path": "clip-3b4d2858-5f8c-4755-ad14-2808222d6720/edit.json",
-          "sha256": "1966098c6a8eca8f0225d74f0de96be3e838e59c8a7dcbdf460f762f4f2a2ac7",
+          "path": "clip-875f6514-4ce3-4775-b926-62a707a3b990/edit.json",
+          "sha256": "973bf981c607058fe7df4c3569f012ca264bc8c82a4c71a79b331b9de9a85fb3",
           "size_bytes": 1188
         }
       ]
     }
   ],
-  "size_bytes": 2192594,
-  "sha256": "e388b6d25e6e1f24549321eaa7e99f708eddf3a601e748990158a04b787c2ade",
+  "size_bytes": 2191890,
+  "sha256": "8c3f1c42c0f723cd323366b789ad0129541b9bbc6f696a2f88f5d09b2de906a9",
   "independent_decode": "passed",
   "all_file_hashes": "passed",
   "delivery": "not_configured",

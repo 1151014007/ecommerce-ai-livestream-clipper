@@ -1,16 +1,17 @@
 {
-  "snapshot_files_verified": 10,
+  "snapshot_files_verified": 28,
+  "snapshot_media_present": true,
   "restored_to_separate_test_database": true,
   "table_counts_match": {
     "User": 1,
-    "Source": 2,
-    "Clip": 2,
-    "RenderArtifact": 1,
-    "Export": 1,
-    "Job": 2
+    "Source": 6,
+    "Clip": 6,
+    "RenderArtifact": 3,
+    "Export": 3,
+    "Job": 6
   },
   "password_hash_preserved": true,
-  "restored_package_sha256": "4cd75fd93214aeb0a965a1608ef75b14ea09e1698b1e46ce01d6d0c8e7114319",
+  "restored_package_sha256": "6ca84a9e0d9be83bce17ac88df6cef714635fd77533f10542bba7402584a124e",
   "independent_video_decode": true,
   "new_model_calls": 0
 }

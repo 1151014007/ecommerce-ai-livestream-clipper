@@ -1,4 +1,5 @@
 from sqlalchemy import select, func, cast, true
+from uuid import UUID
 from sqlalchemy.dialects.postgresql import JSONB
 
 from app.contracts import DomainError
@@ -99,8 +100,6 @@ class TranscriptService(SourceService):
                     raise DomainError(409, "cancelled", "任务已取消，不发布此结果")
                 saved = job.result.get("transcript_revision_id")
                 if saved:
-                    from uuid import UUID
-
                     previous = await session.get(TranscriptRevision, UUID(saved))
                     if (
                         previous is None
@@ -108,10 +107,12 @@ class TranscriptService(SourceService):
                         or previous.source_id != source_id
                     ):
                         raise DomainError(409, "checkpoint_missing", "已发布阶段的结果引用失效")
-                    return public_revision(previous)
+                    return {**public_revision(previous), "published_current": job.result.get("published_current", True)}
             source = await self.owned(session, actor, source_id, lock=True)
             head = await session.get(TranscriptHead, source_id)
-            if (str(head.revision_id) if head else None) != (str(expected) if expected else None):
+            head_changed = (str(head.revision_id) if head else None) != (str(expected) if expected else None)
+            historical = head_changed and job is not None and origin == "asr"
+            if head_changed and not historical:
                 raise DomainError(409, "transcript_changed", "转写已被修改，请刷新后合并")
             if len({s["id"] for s in segments}) != len(segments) or any(
                 not 0 <= s["start_ms"] < s["end_ms"] <= (source.duration_ms or 0) for s in segments
@@ -141,16 +142,16 @@ class TranscriptService(SourceService):
                 source_id=source_id,
                 owner_id=actor.user_id,
                 source_revision_id=pinned,
-                number=head.number + 1 if head else 1,
-                parent_id=head.revision_id if head else None,
+                number=(await session.scalar(select(func.max(TranscriptRevision.number)).where(TranscriptRevision.source_id == source_id)) or 0) + 1,
+                parent_id=(UUID(str(expected)) if expected else None) if historical else (head.revision_id if head else None),
                 origin=origin,
                 segments=segments,
             )
             session.add(row)
             await session.flush()
-            if head:
+            if head and not historical:
                 head.revision_id, head.number = row.id, row.number
-            else:
+            elif not head:
                 session.add(
                     TranscriptHead(
                         source_id=source_id, owner_id=actor.user_id, revision_id=row.id, number=row.number
@@ -161,8 +162,9 @@ class TranscriptService(SourceService):
                     **job.result,
                     "transcript_revision_id": str(row.id),
                     "segments": len(row.segments),
+                    "published_current": not historical,
                 }
-            return public_revision(row)
+            return {**public_revision(row), "published_current": not historical}
 
     async def manual(self, actor, source_id, body):
         from copy import deepcopy

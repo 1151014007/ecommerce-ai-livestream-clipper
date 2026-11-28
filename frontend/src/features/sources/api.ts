@@ -19,6 +19,7 @@ export async function hashFile(file:File, signal?:AbortSignal, progress?:(n:numb
 
 export async function uploadFile(source:Source, file:File, signal:AbortSignal, progress:(n:number)=>void) {
   const sha256 = await hashFile(file,signal)
+  if(source.sha256&&(source.sha256!==sha256||source.size_bytes!==file.size))throw new Error('所选文件与原视频内容不一致，请选择原文件')
   const up = await post<Upload>(`/sources/${source.id}/uploads`,{size_bytes:file.size,sha256,expected_revision:source.revision},{signal})
   const received = new Set(up.received.map(p=>p.index))
   for (let i=0; i<up.parts; i++) {

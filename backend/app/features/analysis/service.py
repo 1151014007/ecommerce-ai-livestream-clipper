@@ -33,7 +33,7 @@ class AnalysisService(SourceService):
     def batch_hash(self, batch):
         return digest({"prompt": batch["prompt_hash"], "model": self.cfg.answer_model})
 
-    async def checkpoint(self, actor, source_id, batch):
+    async def checkpoint(self, actor, source_id, batch, *, with_reference=False):
         async with self.db.session() as session:
             rows = list(
                 await session.scalars(
@@ -53,7 +53,7 @@ class AnalysisService(SourceService):
             if any(row.state in {"dispatched", "unknown"} for row in rows):
                 raise DomainError(409, "provider_result_unknown", "此批次存在未确认请求，禁止再次提交")
             row = next((r for r in rows if r.state == "succeeded" and r.response is not None), None)
-            return row.response if row else None
+            return (row.response if row else None, row.id if row else None) if with_reference else (row.response if row else None)
 
     async def plan(self, actor, source_id):
         transcript = await TranscriptService(self.db, self.cfg).get(actor, source_id)
@@ -116,6 +116,18 @@ class AnalysisService(SourceService):
                     "failed_batches": 0,
                 }
             return public_run(run)
+
+    async def record_checkpoint(self, actor, lease, run_id, sequence, step_id):
+        async with self.db.session() as session:
+            job = await JobService(self.db, self.cfg).check_lease(session, lease)
+            run = await session.get(AnalysisRun, run_id)
+            step_job = await session.scalar(select(Job).join(JobStep, JobStep.job_id == Job.id).where(
+                JobStep.id == step_id, JobStep.state == "succeeded", Job.owner_id == actor.user_id,
+                Job.source_id == job.source_id, Job.kind == "analyze"))
+            if not run or run.job_id != job.id or not step_job:
+                raise DomainError(409, "checkpoint_missing", "分析响应引用不存在")
+            batch = await session.scalar(select(AnalysisBatch).where(AnalysisBatch.run_id == run_id, AnalysisBatch.sequence == sequence).with_for_update())
+            batch.checkpoint_step_id = step_id
 
     async def apply(self, actor, lease, command, run_id, sequence, candidates, error_code=None):
         async with self.db.session() as session:
